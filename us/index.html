@@ -1,0 +1,1232 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body><title>Ubuntu Pay</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: full-width bands (nav, hero, sections) with gutters on inner wrappers; the app is a two-column dashboard that stacks on phones. */
+:root{
+  --bg:#f5f6f3; --surface:#ffffff; --sunk:#eef1ec; --line:#dfe4dc;
+  --ink:#16201a; --muted:#5b6860; --nav:#123b29; --navfg:#eaf3ec;
+  --brand:#e2733a; --brand-soft:#fbe6da; --green:#17643f; --green-soft:#dcefe3; --mint:#d6ecdc;
+  --amber:#93650a; --amber-soft:#fbefd3; --red:#a8323a; --red-soft:#fbe9ea;
+  --display:"Archivo", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --ui:"Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1411; --surface:#171d19; --sunk:#131915; --line:#29322c;
+  --ink:#e8eee9; --muted:#9aa89e; --nav:#0b2419; --navfg:#e3efe6;
+  --brand:#f08a55; --brand-soft:#3a2519; --green:#5cc08e; --green-soft:#16301f; --mint:#14291c;
+  --amber:#e6bb55; --amber-soft:#33290f; --red:#f08088; --red-soft:#3a1a1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1411; --surface:#171d19; --sunk:#131915; --line:#29322c;
+  --ink:#e8eee9; --muted:#9aa89e; --nav:#0b2419; --navfg:#e3efe6;
+  --brand:#f08a55; --brand-soft:#3a2519; --green:#5cc08e; --green-soft:#16301f; --mint:#14291c;
+  --amber:#e6bb55; --amber-soft:#33290f; --red:#f08088; --red-soft:#3a1a1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.5}
+.in{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+.num{font-variant-numeric:tabular-nums}
+/* nav */
+.nav{background:var(--nav);color:var(--navfg);position:sticky;top:env(safe-area-inset-top,0px);z-index:20}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--nav)}
+.nav .in{display:flex;align-items:center;gap:8px;height:64px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;background:none;border:0;cursor:pointer;color:var(--navfg);padding:0;margin-right:14px;white-space:nowrap}
+.logo svg{width:28px;height:28px}
+.links{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.links button{background:none;border:0;color:var(--navfg);opacity:.85;padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap}
+.links button.on{background:rgba(255,255,255,.14);opacity:1}
+.navr{display:flex;align-items:center;gap:8px}
+.navr select{font:inherit;font-size:13px;background:rgba(255,255,255,.1);color:var(--navfg);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px}
+.navr select option{color:#16201a}
+.navbtn{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+@media (max-width:720px){.navr select{display:none}.links button{padding:8px 10px}}
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.g{background:var(--green);border-color:var(--green);color:#fff}
+.btn.sm{padding:8px 14px;font-size:13px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:root[data-theme="dark"] .btn.p,:root[data-theme="dark"] .btn.g,:root[data-theme="dark"] .navbtn{color:#0f1411}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.p,:root:not([data-theme="light"]) .btn.g,:root:not([data-theme="light"]) .navbtn{color:#0f1411}}
+.link{background:none;border:0;padding:0;color:var(--green);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+/* site */
+.hero{background:var(--mint);padding-block:44px 64px}
+.pills{display:inline-flex;background:var(--surface);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.pills button{border:0;background:none;padding:9px 16px;border-radius:999px;font-weight:700;color:var(--muted);cursor:pointer}
+.pills button.on{background:var(--nav);color:var(--navfg)}
+.mega{font-family:var(--display);font-stretch:72%;font-weight:900;text-transform:uppercase;font-size:clamp(48px,9.4vw,124px);line-height:.88;letter-spacing:-.01em;color:var(--nav);margin:26px 0 18px;max-width:11ch}
+:root[data-theme="dark"] .mega{color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .mega{color:var(--ink)}}
+.herogrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:end}
+@media (max-width:880px){.herogrid{grid-template-columns:minmax(0,1fr)}}
+.lede{font-size:clamp(17px,2vw,20px);max-width:44ch;margin:0 0 24px}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+.calc{background:var(--surface);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:0 30px 60px -40px rgba(10,40,25,.5)}
+.calc .lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.pricebox{display:flex;align-items:center;border:2px solid var(--ink);border-radius:18px;padding:6px 16px}
+.pricebox span{font-family:var(--display);font-stretch:75%;font-weight:800;font-size:38px;color:var(--muted)}
+.pricebox input[type=text]{border:0;background:none;border-radius:0;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:44px;width:100%;min-width:0;color:var(--ink);padding:4px 6px;outline:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--sunk);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:none;border-radius:999px;padding:9px 6px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.clabel{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-height:44px}
+.clabel .crole{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:6px}
+.clabel b{font-size:17px;color:var(--ink);flex-basis:100%;min-height:1.4em}
+.clabel b::after{content:"";display:inline-block;width:2px;height:1em;background:var(--brand);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.clabel .hint{display:none}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.clabel b::after{display:none}}
+.cbefore{display:flex;gap:12px;align-items:center;background:var(--green-soft);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:14px}
+.cbefore .ic{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none;color:var(--green)}
+.cstages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cstages li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.cstages li:first-child{border-top:0}
+.cstages .cn{width:26px;height:26px;border-radius:50%;border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:12px}
+.cstages .ct b{display:block;font-size:14px}
+.cstages small{display:block;font-size:12px;color:var(--muted)}
+.cstages .ca{text-align:right}
+.cstages .ca b{font-size:15px}
+.cstages li.cmid{display:block;font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:10px;padding:6px 10px;border-top:0;margin:4px 0}
+.you{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.you b{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:46px;line-height:1}
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.facts li{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.facts .ic{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.facts b{display:block}
+.facts span{color:var(--muted)}
+.sec{padding-block:64px}
+.sec h2{font-family:var(--display);font-stretch:75%;font-weight:900;text-transform:uppercase;font-size:clamp(34px,5.2vw,64px);line-height:.92;margin-bottom:14px}
+.sec .sub{color:var(--muted);font-size:17px;max-width:56ch;margin:0 0 28px}
+.cmp{display:flex;flex-direction:column;gap:10px;max-width:900px}
+.bar{border-radius:999px;background:var(--sunk);display:flex;align-items:center;gap:14px;padding:10px 22px 10px 10px;min-height:76px;position:relative;overflow:hidden}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--line);border-radius:999px}
+.bar.win .fill{background:var(--green-soft)}
+.bar > *:not(.fill){position:relative}
+.bar .ico{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:800;background:var(--surface)}
+.bar .t{flex:1;min-width:0}
+.bar .t b{display:block;font-size:17px}
+.bar .t span{font-size:13px;color:var(--muted)}
+.bar .t span.risk{color:var(--red);font-weight:600}
+.bar .v{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}
+.bar .v b{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:30px;line-height:1}
+.bar .v small{font-size:11px;font-weight:600;color:var(--muted);margin-top:3px}
+@media (max-width:560px){.bar{border-radius:22px;padding:12px 14px;gap:10px;align-items:flex-start}.bar .ico{display:none}.bar .fill{border-radius:22px}.bar .t b{font-size:15px}.bar .v b{font-size:22px}.bar .v small{font-size:10px}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+@media (max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+.three .ic{width:64px;height:64px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;margin-bottom:14px}
+.three h3{font-size:20px;margin-bottom:6px}
+.three p{margin:0;color:var(--muted)}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:s}
+@media (max-width:860px){.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.steps4{grid-template-columns:minmax(0,1fr)}}
+.steps4 div{background:var(--surface);border-radius:22px;padding:20px;border:1px solid var(--line)}
+.steps4 i{font-style:normal;font-family:var(--display);font-stretch:75%;font-weight:900;font-size:40px;color:var(--brand);display:block;line-height:1;margin-bottom:10px}
+.steps4 b{display:block;font-size:17px;margin-bottom:4px}
+.steps4 span{color:var(--muted);font-size:14px}
+.contract .ctgrid{background:var(--surface);border:1px solid var(--line);border-radius:32px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media (max-width:860px){.contract .ctgrid{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.ctpoints{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.ctpoints li{display:flex;flex-direction:column;gap:4px;padding:16px 0 16px 34px;border-top:1px solid var(--line);position:relative}
+.ctpoints li:first-child{border-top:0;padding-top:4px}
+.ctpoints li::before{content:"✓";position:absolute;left:0;top:16px;width:22px;height:22px;border-radius:50%;background:var(--green-soft);color:var(--green);font-weight:800;font-size:12px;display:grid;place-items:center}
+.ctpoints li:first-child::before{top:4px}
+.ctpoints b{font-size:17px}
+.ctpoints span{color:var(--muted);font-size:14px}
+.alsoemail{display:flex;gap:14px;align-items:center;margin-top:16px;padding:14px 18px;border-radius:18px;border:1px dashed var(--line);font-size:14px;color:var(--muted);max-width:820px}
+.alsoemail b{color:var(--ink)}
+.alsoemail .ic{width:44px;height:44px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;flex:none;color:var(--ink)}
+.safe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
+@media (max-width:760px){.safe{grid-template-columns:minmax(0,1fr)}}
+.safe div{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.safe .ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.safe b{display:block;font-size:17px}
+.safe span{color:var(--muted);font-size:14px}
+.endcta{background:var(--nav);color:var(--navfg);border-radius:32px;padding:44px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.endcta h2{color:var(--navfg)}
+footer{padding-block:28px 48px;color:var(--muted);font-size:13px}
+/* app */
+.app{padding-block:28px 64px;display:flex;flex-direction:column;gap:22px}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hello h1{font-size:28px;letter-spacing:-.02em}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card h2{font-size:18px}
+.card .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.setup{flex-direction:row;align-items:center;gap:16px}
+.ring{width:58px;height:58px;flex:none}
+.setup b{display:block;font-size:17px}
+.setup span{color:var(--muted);font-size:14px}
+.money .big{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:clamp(46px,7vw,64px);line-height:.95}
+.money .lbl{font-weight:700}
+.trio{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.trio div{display:flex;flex-direction:column}
+.trio span{font-size:13px;color:var(--muted)}
+.trio b{font-size:20px}
+.note{font-size:12px;color:var(--muted);margin:0}
+.todo{display:flex;flex-direction:column}
+.todo > div{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.todo > div:first-child{border-top:0;padding-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.a{background:var(--brand)} .dot.w{background:var(--amber)} .dot.g{background:var(--green)}
+.todo .tx{flex:1;min-width:0;font-size:14px}
+.todo .tx small{display:block;color:var(--muted);font-size:12px}
+.jobs{display:flex;flex-direction:column}
+.job{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 6px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;cursor:pointer;border-radius:0;width:100%}
+.job:first-child{border-top:0}
+.job:hover{background:var(--sunk)}
+.job.new{background:var(--green-soft)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--brand-soft);color:var(--brand);flex:none}
+.job .tx{display:flex;flex-direction:column;min-width:0}
+.job .tx b{display:block;font-size:15px}
+.job .tx span{font-size:13px;color:var(--muted)}
+.prog{display:block;max-width:240px;height:6px;background:var(--sunk);border-radius:99px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--green)}
+.job .rt{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.job .rt b{font-size:15px}
+.chip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.chip.amber{background:var(--amber-soft);color:var(--amber)} .chip.green{background:var(--green-soft);color:var(--green)} .chip.grey{background:var(--sunk);color:var(--muted)}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.qa button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font-size:13px;font-weight:600;text-align:center;padding:4px 0}
+.qa i{width:56px;height:56px;border-radius:50%;background:var(--sunk);display:grid;place-items:center}
+.qa button:hover i{background:var(--brand-soft)}
+.act{display:flex;flex-direction:column}
+.act div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.act div:first-child{border-top:0;padding-top:0}
+.act small{display:block;color:var(--muted);font-size:12px}
+.act .amt{font-weight:700;white-space:nowrap}
+.act .amt.plus{color:var(--green)} .act .amt.held{color:var(--muted)}
+.clients{display:flex;gap:14px;overflow-x:auto;padding-bottom:4px}
+.clients button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;width:64px;flex:none;text-align:center}
+.bank{display:flex;gap:12px;align-items:center}
+.bank .card-ic{width:48px;height:34px;border-radius:6px;background:linear-gradient(135deg,var(--nav),var(--green));flex:none}
+.integr{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.integr div{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:6px}
+.integr code{font-size:12px;color:var(--ink)}
+/* new job */
+.wiz{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.wiz{grid-template-columns:minmax(0,1fr)}}
+.stepper{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.stepper li{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.stepper li::before{content:"";height:5px;border-radius:9px;background:var(--line)}
+.stepper li.on{color:var(--ink)} .stepper li.on::before,.stepper li.done::before{background:var(--brand)}
+.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=tel],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:12px 14px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:480px){.row2{grid-template-columns:1fr}}
+.stg{display:grid;grid-template-columns:28px minmax(0,1fr) 130px 34px;gap:8px;align-items:center}
+.stg .n{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:22px;color:var(--brand);text-align:center}
+.stg input{padding:10px 12px}
+.stg .x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--muted)}
+.planx{font-size:13px;color:var(--muted);margin:-4px 0 0}
+.sumcard{position:sticky;top:84px}
+.sumcard .you b{font-size:40px}
+.wa{background:var(--green-soft);border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:14px;max-width:440px}
+.wa .l{color:var(--green);font-weight:700;text-decoration:underline}
+.err{color:var(--red);font-size:13px;font-weight:600}
+.busy{opacity:.6;pointer-events:none}
+/* job */
+.back{background:none;border:0;padding:0;font-weight:700;color:var(--muted);cursor:pointer;align-self:flex-start}
+.stages{display:flex;flex-direction:column}
+.stage{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:start}
+.stage:first-child{border-top:0}
+.stage .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;border:2px solid var(--line);color:var(--muted)}
+.stage.paid .n{background:var(--green);border-color:var(--green);color:var(--surface)}
+.stage.cur .n{border-color:var(--brand);color:var(--brand)}
+.stage .tx b{display:block}
+.stage .tx span{font-size:13px;color:var(--muted)}
+.stage .ops{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.stage .ops b{white-space:nowrap}
+.cta-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.demo{font-size:12px;color:var(--amber);font-weight:700}
+/* money panel */
+.mhero{background:var(--nav);color:var(--navfg);border-radius:28px;padding:20px 24px 18px;display:flex;flex-direction:column;gap:18px;--seg-pd:#8fe0b1;--seg-rv:#f3c45a;--seg-hd:#f4f7f4;--seg-td:rgba(255,255,255,.14)}
+.mtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin;margin:0 -4px}
+.mtabs button{flex:none;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--navfg);border-radius:14px;padding:8px 14px;cursor:pointer;min-width:120px;max-width:220px}
+.mtabs button b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mtabs button span{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mtabs button.on{background:var(--navfg);color:var(--nav);border-color:var(--navfg)}
+.mtabs button.on span{opacity:.75}
+.mbody{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+@media (max-width:760px){.mbody{grid-template-columns:minmax(0,1fr)}}
+.mlbl{font-weight:700;font-size:15px;opacity:.9}
+.mbig{font-family:var(--display);font-stretch:72%;font-weight:900;font-size:clamp(64px,11vw,120px);line-height:.9;letter-spacing:-.01em;margin:6px 0 8px}
+.mmain p{margin:0;font-size:14px;opacity:.8;max-width:46ch}
+.mside{display:grid;gap:10px}
+.mside div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid rgba(255,255,255,.16);padding-top:8px}
+.mside span{font-size:14px;opacity:.8}
+.mside b{font-size:22px}
+.mbar{display:flex;gap:3px;height:16px;border-radius:99px;overflow:hidden}
+.mbar i{display:block;min-width:6px}
+.mbar .pd,.mlegend .pd,.mstages .pd .dot{background:var(--seg-pd)} .mbar .rv,.mlegend .rv,.mstages .rv .dot{background:var(--seg-rv)}
+.mbar .hd,.mlegend .hd,.mstages .hd .dot{background:var(--seg-hd)} .mbar .td,.mlegend .td,.mstages .td .dot{background:var(--seg-td)}
+.mlegend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13px;opacity:.95}
+.mlegend span{display:inline-flex;align-items:center;gap:8px}
+.mlegend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+.mstages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.mstages li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06)}
+.mstages li.cur{background:rgba(255,255,255,.14);outline:1.5px solid rgba(255,255,255,.5)}
+.mstages .dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px}
+.mstages b{display:block;font-size:13px}
+.mstages small{display:block;font-size:12px;opacity:.75}
+.mnow{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(255,255,255,.1);border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600}
+.mnow .btn:not(.p){background:transparent;color:var(--navfg);border-color:rgba(255,255,255,.4)}
+.mfee{margin:0;font-size:12px;opacity:.6}
+/* sign up */
+.jq{font-size:24px;letter-spacing:-.01em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:18px;padding:16px;cursor:pointer;width:100%}
+.opt:hover{border-color:var(--brand)}
+.opt.on{border-color:var(--brand);background:var(--brand-soft)}
+.opt .oi{width:56px;height:56px;border-radius:50%;background:var(--sunk);display:grid;place-items:center;flex:none;color:var(--ink)}
+.opt b{display:block;font-size:17px}
+.opt span span{font-size:14px;color:var(--muted)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px}
+.wchip{border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+.wchip.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+
+/* tester feedback */
+.fbbtn{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:8px;align-items:center}
+.fbpanel{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:41;width:min(400px,calc(100vw - 32px));max-height:calc(100vh - 110px);overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}
+@media (max-width:520px){.fbpanel{left:calc(16px + env(safe-area-inset-left,0px));right:calc(16px + env(safe-area-inset-right,0px));width:auto}}
+.fbpanel h3{margin:0;font-size:18px}
+.fbpanel .q{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+.fbpanel .q small{font-weight:400;color:var(--muted)}
+.fbchips{display:flex;flex-wrap:wrap;gap:6px}
+.fbchips button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer}
+.fbchips button.on{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.fbpanel textarea{min-height:70px;font:inherit;font-size:14px;color:var(--ink);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;resize:vertical}
+.fbmsg{font-size:13px;border-radius:12px;padding:10px 12px;background:var(--green-soft);color:var(--green);font-weight:600}
+.fbmsg.warn{background:var(--amber-soft);color:var(--amber)}
+.fbx{position:absolute;right:14px;top:12px;background:none;border:0;font-size:22px;color:var(--muted);cursor:pointer}
+/* photos, profile, reviews */
+.stage .work{grid-column:2 / -1;display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.shots,.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:420px}
+.shot{margin:0;position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:var(--sunk)}
+.shot img{width:100%;height:100%;object-fit:cover;display:block}
+.shot figcaption{position:absolute;left:8px;top:8px;font-size:11px;font-weight:800;background:var(--surface);color:var(--ink);padding:2px 8px;border-radius:6px}
+.shot.empty{border:2px dashed var(--brand);display:grid;place-items:center;cursor:pointer;text-align:center;padding:10px;background:var(--brand-soft)}
+.shot.empty span{font-weight:700;font-size:13px;color:var(--brand)}
+.shot.empty input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.preview{display:flex;flex-direction:column;gap:6px}
+.mini{font-size:12px;color:var(--muted)}
+.mini2{display:flex;gap:6px;margin:8px 0}
+.mini2 img{width:84px;height:63px;object-fit:cover;border-radius:8px}
+.bview{border:1px dashed var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--sunk)}
+.rate{display:flex;gap:4px}
+.rate button{font-size:30px;line-height:1;background:none;border:0;color:var(--line);cursor:pointer;padding:2px}
+.rate button.on{color:#e0a100}
+.chkl{display:flex;gap:8px;align-items:flex-start;font-size:13px}
+.chkl input{margin-top:3px;accent-color:var(--green)}
+.stars{display:inline-flex;gap:1px;vertical-align:-1px}
+.stars i{font-style:normal;color:var(--line);font-size:14px}
+.stars i.on{color:#e0a100}
+.pcard{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:12px;padding:8px;margin-top:10px;color:var(--ink)}
+.pthumbs{display:flex;gap:3px;flex:none}
+.pthumbs img{width:46px;height:46px;object-fit:cover;border-radius:6px}
+.pmeta{display:flex;flex-direction:column;font-size:12px;min-width:0}
+.pmeta b{font-size:13px}
+.pmeta .l{color:var(--green);font-weight:700;text-decoration:underline}
+.phero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.pstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.pstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pstats div{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:2px}
+.pstats b{font-family:var(--display);font-stretch:75%;font-weight:900;font-size:34px;line-height:1}
+.pstats span{font-size:13px;color:var(--muted)}
+.port{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:860px){.port{grid-template-columns:minmax(0,1fr)}}
+.pairs{display:flex;flex-direction:column;gap:12px}
+.pair{display:flex;flex-direction:column;gap:4px}
+.pj .ba{max-width:none}
+.rev{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.rev p{margin:0}
+.reply{font-size:13px;background:var(--sunk);border-radius:10px;padding:8px 10px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;font-size:14px;z-index:50;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:no-preference){.toast{animation:up .25s ease-out}@keyframes up{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
+</style>
+
+<div id="root"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ============================================================
+   API LAYER. Every screen talks to the outside world only through
+   `api`. Each function is a mock that resolves after a short delay.
+   To go live, replace the body of each function with the real call
+   named in its comment. The screens don't need to change.
+   ============================================================ */
+const wait = (ms = 450) => new Promise(r => setTimeout(r, ms));
+const api = {
+  // AI: language model turns a description into stages. Real: POST /ai/stages (LLM).
+  async makeStages(brief, persona, price) { await wait(700); return P[persona].stages.map(([n, pct]) => ({ n, a: Math.round(price * pct / 10000) * 100, s: "unfunded" })); },
+  // Speech-to-text for voice memos (English and Spanish). Real: POST /ai/transcribe.
+  async transcribe(file) { await wait(800); return P[S.who].voice; },
+  // Read text out of a PDF, Word file or photo. Real: POST /ai/extract (OCR + LLM).
+  async extract(file) { await wait(800); return P[S.who].doc; },
+  // Create the agreement and the client's link. Real: POST /jobs.
+  async createJob(job) { await wait(); return { ...job, id: Date.now(), link: "ubuntupay.com/a/" + Math.random().toString(36).slice(2, 6).toUpperCase() }; },
+  // Send the link as a text message template message, plus email. Real: SMS provider + email provider.
+  async sendLink(job) { await wait(); return { sent: true }; },
+  // Nudge the client. Real: text message template "reminder".
+  async remind(job) { await wait(); return { sent: true }; },
+  // Upload a site photo. Real: storage upload + check the photo's time and GPS against the job address.
+  async uploadPhoto(file) { await wait(300); return URL.createObjectURL(file); },
+  // Start a stage with its before photo. Real: POST /jobs/:id/stages/:n/start.
+  async startStage(job, i, beforeUrl) { await wait(); return { status: "started" }; },
+  // Complete a stage with its after photo and ask the client to approve. Real: POST /jobs/:id/stages/:n/complete,
+  // then a text message template "check the work" and an email, both with the before/after photos and the approve link.
+  async sendForApproval(job, i, afterUrl) { await wait(); return { status: "review" }; },
+  // A client's review, only allowed from the client who paid for the job. Real: POST /jobs/:id/review.
+  async postReview(job, review) { await wait(); return { ok: true }; },
+  // Ask the client to fund the next stage(s). Real: escrow partner creates a payment request (ACH / card).
+  async requestFunding(job) { await wait(); return { sent: true }; },
+  // --- Demo-only: these happen on the client's side in real life (escrow + payment webhooks). ---
+  async demoClientSignsAndFunds(job) { await wait(); return true; },
+  async demoClientFunds(job) { await wait(); return true; },
+  async demoClientApproves(job, i) { await wait(); return true; },
+  // Create a provider account from the sign-up answers. Real: POST /providers.
+  async createAccount(a) { await wait(600); return { ...a, id: false, bank: false, past: false, slug: (a.biz || a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }; },
+  // ID check (selfie + SA ID or passport). Real: KYC provider.
+  async verifyIdentity() { await wait(900); return { verified: true }; },
+  // Bank account verification for payouts. Real: escrow partner's account verification.
+  async addBank() { await wait(900); return { verified: true, masked: "•••• 0000" }; },
+  // Copy the public profile link. Real: GET /providers/:id/profile.
+  async profileLink() { return "https://ubuntupay.com/p/" + P[S.who].slug; }
+};
+const INTEGRATIONS = [
+  ["Text messages", "SMS provider", "sendLink, remind, sendForApproval"],
+  ["Site photos", "Photo storage + time/GPS check", "uploadPhoto, startStage"],
+  ["Reviews and profile", "Ubuntu Pay API", "postReview, profileLink"],
+  ["Escrow and payouts", "[licensed escrow partner]", "requestFunding, payouts"],
+  ["Client payments", "ACH bank transfer and card", "requestFunding"],
+  ["Sign-up", "Ubuntu Pay API", "createAccount"],
+  ["ID and bank checks", "[KYC provider] + escrow partner", "verifyIdentity, addBank"],
+  ["Voice memos", "Speech-to-text (English + Spanish)", "transcribe"],
+  ["Stages from a description", "Language model", "makeStages, extract"]
+];
+
+/* ============================ DATA ============================ */
+const FEE = 0.02; // example fee, to test in the pilot
+const P = {
+  builder: { label: "Builders", short: "Builder", user: "Mike", biz: "Doyle Building & Remodeling", init: "MD", slug: "doyle-remodeling", price: 28000, job: "Bathroom remodel",
+    brief: "Tear out the tub and put in a walk-in shower. Retile the walls and floor, new toilet and vanity, paint the ceiling.",
+    voice: "Hi Mike, for the bathroom we want the tub out and a walk-in shower in. Retile everything, new toilet and vanity please.",
+    doc: "Scope: remove tub, tile and fixtures. Walk-in shower with glass door. Waterproof and retile walls and floor. New toilet, sink and vanity. Paint ceiling.",
+    stages: [["Demo", 10], ["Plumbing and waterproofing", 27], ["Tile", 30], ["Fixtures and handover", 33]], newClient: ["Jasmine Carter", "(617) 555-0110"], word: "job" },
+  trade: { label: "Trades", short: "Trade", user: "Luis", biz: "Ortiz Plumbing & Heating", init: "LO", slug: "ortiz-plumbing", price: 6500, job: "Water heater and bathroom plumbing",
+    brief: "Replace the leaking 50-gallon water heater in the basement and redo the supply lines to the upstairs bathroom.",
+    voice: "Hi Luis, the water heater is leaking all over the basement. Can you replace it and fix the lines to the bathroom upstairs?",
+    doc: "Job: remove leaking 50 gal water heater, supply and install new heater with expansion tank and valves, replace supply lines to bathroom, pressure test, permit sign-off.",
+    stages: [["Remove old heater and shut off", 20], ["Install new heater and lines", 55], ["Test, permit sign-off and handover", 25]], newClient: ["Priya Shah", "(617) 555-0199"], word: "job" },
+  architect: { label: "Architects", short: "Architect", user: "Grace", biz: "Chen Design Studio", init: "GC", slug: "chen-design-studio", price: 32000, job: "Two-story addition plans",
+    brief: "Plans for a two-story rear addition on our triple-decker in Dorchester, through to the building permit.",
+    voice: "Hi Grace, we want to add two bedrooms and a bathroom at the back of the house, and we need the plans permitted.",
+    doc: "Brief: two-story rear addition, about 600 sq ft, two bedrooms and a bath. Existing conditions survey, schematic design, permit drawings, permit approval.",
+    stages: [["Site visit and existing conditions", 15], ["Schematic design", 25], ["Permit drawings", 35], ["Permit approval and handover", 25]], newClient: ["Marcus Bell", "(617) 555-0177"], word: "project" }
+};
+const seed = {
+  builder: {
+    jobs: [
+      { id: 1, client: "Sarah Thompson", title: "Bathroom remodel", place: "Dorchester", plan: "two", signed: true, link: "ubuntupay.com/a/7KQ2",
+        stages: [{ n: "Demo", a: 2800, s: "paid" }, { n: "Plumbing and waterproofing", a: 7500, s: "funded" }, { n: "Tile", a: 8400, s: "unfunded" }, { n: "Fixtures and handover", a: 9300, s: "unfunded" }] },
+      { id: 2, client: "Kevin O'Brien", title: "Kitchen cabinets", place: "Somerville", plan: "all", signed: true, link: "ubuntupay.com/a/P3MX",
+        stages: [{ n: "Measure and order", a: 6000, s: "review" }, { n: "Install cabinet boxes", a: 8000, s: "funded" }, { n: "Doors and countertops", a: 9000, s: "funded" }] },
+      { id: 3, client: "Aisha Johnson", title: "Back porch rebuild", place: "Jamaica Plain", plan: "phase", signed: false, link: "ubuntupay.com/a/W8RT",
+        stages: [{ n: "Footings", a: 3500, s: "unfunded" }, { n: "Framing", a: 5500, s: "unfunded" }, { n: "Decking and railings", a: 4000, s: "unfunded" }] }
+    ],
+    activity: [["Today", "Sarah Thompson approved Demo", 2800, "plus"], ["Yesterday", "Kevin O'Brien paid for the whole job", 23000, "held"], ["Mon", "Sarah Thompson paid the deposit", 10300, "held"], ["Mon", "Agreement sent to Aisha Johnson", 0, ""]]
+  },
+  trade: {
+    jobs: [
+      { id: 1, client: "Emily Nguyen", title: "Water heater replacement", place: "Quincy", plan: "all", signed: true, link: "ubuntupay.com/a/LO01",
+        stages: [{ n: "Remove old heater and shut off", a: 900, s: "paid" }, { n: "Install new heater and lines", a: 3800, s: "review" }, { n: "Test, permit sign-off and handover", a: 900, s: "funded" }] },
+      { id: 2, client: "David Rosen", title: "Kitchen plumbing", place: "Brookline", plan: "phase", signed: true, link: "ubuntupay.com/a/LO02",
+        stages: [{ n: "Rough-in: pipes in the walls", a: 2400, s: "funded" }, { n: "Finish: sink, faucet and dishwasher", a: 1800, s: "unfunded" }] },
+      { id: 3, client: "Tanya Brooks", title: "Outdoor spigot and drain", place: "Roxbury", plan: "two", signed: false, link: "ubuntupay.com/a/LO03",
+        stages: [{ n: "Trench and lay pipe", a: 1200, s: "unfunded" }, { n: "Connect and test", a: 800, s: "unfunded" }] }
+    ],
+    activity: [["Today", "Emily Nguyen approved Remove old heater and shut off", 900, "plus"], ["Tue", "David Rosen paid for Rough-in", 2400, "held"], ["Mon", "Agreement sent to Tanya Brooks", 0, ""]]
+  },
+  architect: {
+    jobs: [
+      { id: 1, client: "Daniel Kim", title: "Two-story addition plans", place: "Dorchester", plan: "two", signed: true, link: "ubuntupay.com/a/GC01",
+        stages: [{ n: "Site visit and existing conditions", a: 4800, s: "paid" }, { n: "Schematic design", a: 8000, s: "funded" }, { n: "Permit drawings", a: 11200, s: "unfunded" }, { n: "Permit approval and handover", a: 8000, s: "unfunded" }] },
+      { id: 2, client: "Rachel Green", title: "Storefront redesign", place: "Cambridge", plan: "phase", signed: true, link: "ubuntupay.com/a/GC02",
+        stages: [{ n: "Site survey", a: 2500, s: "paid" }, { n: "Concept design", a: 3500, s: "review" }, { n: "Construction drawings", a: 6000, s: "unfunded" }] },
+      { id: 3, client: "James Walker", title: "New house design", place: "Newton", plan: "two", signed: false, link: "ubuntupay.com/a/GC03",
+        stages: [{ n: "Brief and site analysis", a: 8000, s: "unfunded" }, { n: "Schematic design", a: 16000, s: "unfunded" }, { n: "Permit drawings", a: 24000, s: "unfunded" }] }
+    ],
+    activity: [["Today", "Rachel Green approved Site survey", 2500, "plus"], ["Wed", "Daniel Kim paid the deposit", 12800, "held"], ["Tue", "Agreement sent to James Walker", 0, ""]]
+  }
+};
+/* past, finished work that already sits on each profile (example data) */
+const PAST = {
+  builder: [
+    { client: "Lauren Mitchell", title: "Bathroom remodel", place: "Quincy", date: "Aug 2026", kind: "bath", stages: ["Demo", "Waterproofing", "Tile", "Fixtures and handover"],
+      review: { r: 5, c: "Clear price from day one, and a photo at every step meant I always knew where things stood. Approving each stage by text took seconds.", reply: "Thanks Lauren, it was a pleasure." } },
+    { client: "Carlos Rivera", title: "Kitchen remodel", place: "Somerville", date: "Jun 2026", kind: "kitchen", stages: ["Demo", "Cabinets", "Countertops and finish"],
+      review: { r: 4, c: "Great quality. The countertops came a week late, but Mike told us right away and kept sending photos.", reply: "Thanks Carlos. The fabricator was backed up; we've added a second one." } }
+  ],
+  trade: [
+    { client: "Megan Foley", title: "Bathroom repipe", place: "Dorchester", date: "Jul 2026", kind: "pipe", stages: ["Remove old pipes", "New PEX lines", "Test and handover"],
+      review: { r: 5, c: "Luis sent a before and after photo at every step, so I saw the pipes before the walls were closed. Approved each stage by text.", reply: "" } },
+    { client: "Brian Walsh", title: "Burst pipe repair", place: "South Boston", date: "Sep 2026", kind: "pipe", stages: ["Find the leak", "Repair and test"],
+      review: { r: 5, c: "Came out the same day, found the leak fast and the price didn't change. Paying stage by stage felt fair to both of us.", reply: "Thanks Brian!" } }
+  ],
+  architect: [
+    { client: "Nicole Adams", title: "Basement conversion plans", place: "Arlington", date: "Oct 2026", kind: "plan", stages: ["Existing conditions", "Design", "Permit approval"],
+      review: { r: 5, c: "Grace showed us the space next to each new drawing, and we approved every stage by text. The permit was approved first time.", reply: "" } },
+    { client: "Tom Sullivan", title: "Kitchen and deck design", place: "Milton", date: "Aug 2026", kind: "plan", stages: ["Concept", "Final drawings"],
+      review: { r: 4, c: "Good design and clear drawings. The final set took a week longer than planned, but she kept us posted.", reply: "Thanks Tom. The structural engineer's review took longer than expected." } }
+  ]
+};
+const KIND = { builder: "bath", trade: "pipe", architect: "plan" };
+/* calculator examples: rotate across builders, trades and architects */
+const EX = [
+  { role: "builder", job: "Bathroom remodel", price: 28000, stages: [["Demo", 10], ["Plumbing and waterproofing", 27], ["Tile", 30], ["Fixtures and handover", 33]] },
+  { role: "trade", job: "Water heater and bathroom plumbing", price: 6500, stages: [["Remove old heater and shut off", 20], ["Install new heater and lines", 55], ["Test, permit sign-off and handover", 25]] },
+  { role: "architect", job: "Two-story addition plans", price: 32000, stages: [["Site visit and existing conditions", 15], ["Schematic design", 25], ["Permit drawings", 35], ["Permit approval and handover", 25]] },
+  { role: "builder", job: "Kitchen remodel", price: 65000, stages: [["Demo and prep", 10], ["Plumbing and electrical", 20], ["Cabinets and countertops", 45], ["Tile and finishes", 25]] },
+  { role: "trade", job: "Electrical panel upgrade", price: 4500, stages: [["Permit and shut-off", 15], ["New panel and breakers", 60], ["Inspection and handover", 25]] },
+  { role: "architect", job: "Living room interior design", price: 12000, stages: [["Brief and moodboard", 30], ["Design and specifications", 40], ["Install and styling", 30]] },
+  { role: "builder", job: "Roof replacement", price: 22000, stages: [["Tear off old roof", 15], ["Decking and underlayment", 30], ["New shingles and flashing", 45], ["Gutters and clean-up", 10]] },
+  { role: "trade", job: "Bathroom tiling", price: 7500, stages: [["Prep and level walls", 25], ["Wall and floor tile", 55], ["Grout, seal and clean", 20]] }
+];
+/* sign-up choices: construction and design only */
+const ROLES = {
+  builder: { t: "Builder", d: "Renovations, extensions, new houses", work: ["Renovations", "Bathrooms and kitchens", "Extensions", "New houses", "Roofing", "Decks and porches", "Commercial build-outs"] },
+  trade: { t: "Trade", d: "Plumbing, electrical, tiling and more", work: ["Plumbing", "Electrical", "Tiling", "Painting", "Carpentry and joinery", "Roofing", "Plastering", "Glazing", "Steel and welding", "Waterproofing"] },
+  architect: { t: "Architect or designer", d: "Plans, drawings, interiors", work: ["House plans", "Extensions and alterations", "Permit drawings", "Interior design", "Commercial buildings", "Landscape design", "3D visuals"] }
+};
+/* drawn sample photos, used until real photos are uploaded */
+function sp(kind, after, seedN = 0) {
+  const W = 400, H = 300, r = (i) => ((Math.sin((i + 1) * 9301 + seedN * 49297) + 1) / 2);
+  let g = "";
+  if (!after) {
+    const bg = { bath: "#bfc3bd", kitchen: "#cfc6b6", wall: "#b9b0a3", brand: "#e6e2dc", web: "#e3e3e3", food: "#d9d2c4", plan: "#c9cfc6" }[kind] || "#ccc";
+    if (kind === "plan") { g += `<rect width="${W}" height="${H}" fill="#cfe0ea"/><rect y="200" width="${W}" height="100" fill="#9fae8c"/><rect x="90" y="120" width="170" height="90" fill="#e8e1d4"/><polygon points="80,122 175,62 270,122" fill="#8b6a55"/><rect x="160" y="160" width="26" height="50" fill="#6b5a4a"/><rect x="110" y="140" width="30" height="24" fill="#bcd3df"/>`; return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${g}</svg>`); }
+    g += `<rect width="${W}" height="${H}" fill="${bg}"/>`;
+    for (let i = 0; i < 7; i++) g += `<rect x="${r(i) * 340}" y="${r(i + 9) * 240}" width="${30 + r(i + 3) * 70}" height="${18 + r(i + 5) * 40}" fill="#000" opacity="${0.05 + r(i + 7) * 0.08}" rx="6"/>`;
+    g += `<path d="M${40 + r(2) * 80} 20 L${120 + r(4) * 60} 120 L${90 + r(6) * 60} 200 L${150 + r(8) * 60} 290" stroke="#6b645a" stroke-width="3" fill="none" opacity=".5"/>`;
+    if (kind === "brand") g += `<text x="200" y="165" text-anchor="middle" font-family="Georgia" font-size="40" fill="#8a8580">old logo</text>`;
+    if (kind === "pipe") g += `<rect x="140" y="50" width="120" height="180" rx="20" fill="#a39a8c"/><path d="M150 230q50 40 100 0" fill="#6b8fa3" opacity=".6"/><path d="M170 50V20M230 50V20" stroke="#7d5a3a" stroke-width="10"/><circle cx="220" cy="150" r="14" fill="#7d5a3a" opacity=".7"/>`;
+    if (kind === "web") g += `<rect x="50" y="50" width="300" height="200" fill="#fff" stroke="#bbb"/><rect x="70" y="80" width="140" height="12" fill="#ccc"/><rect x="70" y="105" width="220" height="8" fill="#ddd"/>`;
+    if (kind === "food") g += `<rect x="60" y="140" width="280" height="110" fill="#efe9de" stroke="#c9bfae"/><circle cx="130" cy="110" r="22" fill="#c9bfae"/><circle cx="260" cy="110" r="22" fill="#c9bfae"/>`;
+  } else {
+    if (kind === "bath" || kind === "kitchen") {
+      const c = kind === "bath" ? "#7fb0ba" : "#f1ede6";
+      g += `<rect width="${W}" height="${H}" fill="${c}"/>`;
+      for (let x = 0; x <= W; x += 50) g += `<rect x="${x}" y="0" width="2" height="${H}" fill="#fff" opacity=".7"/>`;
+      for (let y = 0; y <= H; y += 50) g += `<rect x="0" y="${y}" width="${W}" height="2" fill="#fff" opacity=".7"/>`;
+      g += kind === "bath" ? `<rect x="230" y="60" width="130" height="240" fill="#fff" opacity=".35" stroke="#fff"/><circle cx="295" cy="80" r="14" fill="#d9e3e5"/>` : `<rect x="0" y="190" width="${W}" height="18" fill="#8a6a4a"/><rect x="0" y="208" width="${W}" height="92" fill="#4f6158"/>`;
+    } else if (kind === "wall") {
+      g += `<rect width="${W}" height="${H}" fill="#cfe0ea"/>`;
+      for (let y = 120, row = 0; y < H; y += 26, row++) for (let x = (row % 2) * -30; x < W; x += 60) g += `<rect x="${x + 2}" y="${y}" width="56" height="22" fill="#b5653e"/>`;
+      g += `<polygon points="60,120 200,40 340,120" fill="#7a4a35"/>`;
+    } else if (kind === "brand") {
+      g += `<rect width="${W}" height="${H}" fill="#fbe3d6"/><circle cx="200" cy="130" r="58" fill="#e2733a"/><path d="M170 140 200 110 230 140v26h-60z" fill="#fff"/><text x="200" y="240" text-anchor="middle" font-family="Arial" font-weight="700" font-size="28" fill="#123b29">new brand</text>`;
+    } else if (kind === "pipe") {
+      g += `<rect width="${W}" height="${H}" fill="#e9ecea"/><rect x="140" y="40" width="120" height="190" rx="20" fill="#fbfbfa" stroke="#c9d0cc" stroke-width="3"/><rect x="120" y="230" width="160" height="14" rx="4" fill="#9aa5a0"/>
+        <path d="M170 40V10M230 40V10M260 120h90v150" stroke="#c8793f" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="300" cy="120" r="10" fill="#1f6b47"/><circle cx="200" cy="100" r="16" fill="#e2e8e4" stroke="#9aa5a0" stroke-width="3"/>`;
+    } else if (kind === "plan") {
+      g += `<rect width="${W}" height="${H}" fill="#1f4e79"/>`;
+      for (let x = 0; x <= W; x += 20) g += `<rect x="${x}" y="0" width="1" height="${H}" fill="#fff" opacity=".08"/>`;
+      for (let y = 0; y <= H; y += 20) g += `<rect x="0" y="${y}" width="${W}" height="1" fill="#fff" opacity=".08"/>`;
+      g += `<g fill="none" stroke="#fff" stroke-width="3"><rect x="60" y="50" width="280" height="200"/><path d="M200 50v120M60 170h180M240 170v80M140 170v80"/></g><g fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"><path d="M200 110a30 30 0 0 1 30 30M140 200a24 24 0 0 0 24 24"/></g><text x="130" y="115" fill="#fff" font-family="Arial" font-size="14">BEDROOM 1</text><text x="250" y="115" fill="#fff" font-family="Arial" font-size="14">BEDROOM 2</text><text x="72" y="215" fill="#fff" font-family="Arial" font-size="12">EN-SUITE</text>`;
+    } else if (kind === "web") {
+      g += `<rect width="${W}" height="${H}" fill="#e7f1ef"/><rect x="40" y="36" width="320" height="228" rx="10" fill="#fff"/><rect x="40" y="36" width="320" height="26" rx="10" fill="#2f6f73"/><rect x="62" y="84" width="150" height="16" rx="4" fill="#123b29"/><rect x="62" y="110" width="120" height="10" rx="4" fill="#9ab"/><rect x="230" y="84" width="110" height="90" rx="8" fill="#f4b8a0"/><rect x="62" y="196" width="80" height="26" rx="13" fill="#e2733a"/>`;
+    } else {
+      g += `<rect width="${W}" height="${H}" fill="#f6efe2"/><rect x="40" y="150" width="320" height="110" fill="#fff" stroke="#e5dccb"/>`;
+      [[110, 120], [200, 105], [290, 120]].forEach(([x, y]) => { g += `<circle cx="${x}" cy="${y}" r="36" fill="#fff" stroke="#e5dccb"/><circle cx="${x}" cy="${y}" r="22" fill="${["#e9a23b", "#7aa45c", "#c9553b"][x % 3]}"/>`; });
+    }
+  }
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">${g}</svg>`);
+}
+const phUrl = (kind, v, after, n) => v === "s" ? sp(kind, after, n) : v;
+const S = {
+  view: "site", who: "builder", jobId: null, newId: null, busy: false,
+  calc: { price: 28000, plan: "two", ex: 0, pausedUntil: 0, mine: false },
+  data: JSON.parse(JSON.stringify(seed)),
+  draft: null, submitOpen: null, rv: { r: 0, c: "", ok: true },
+  acct: null, join: null, hsel: "all"
+};
+const freshJoin = () => ({ step: 1, role: null, type: null, work: [], area: "Boston", name: "", biz: "", phone: "", err: "" });
+/* give seeded jobs a photo kind, and sample photos on stages that are already under way */
+Object.keys(S.data).forEach(who => S.data[who].jobs.forEach((j, n) => {
+  j.kind = j.kind || ({ builder: ["bath", "kitchen", "wall"], trade: ["pipe", "pipe", "pipe"], architect: ["plan", "plan", "plan"] }[who][n]);
+  j.stages.forEach(s => { s.ph = s.ph || {}; if (s.s === "paid" || s.s === "review") { s.ph.b = "s"; s.ph.a = "s"; } });
+}));
+
+/* ============================ HELPERS ============================ */
+const R = n => "$" + Math.round(n).toLocaleString("en-US");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const D = () => S.data[S.who];
+const PP = () => P[S.who];
+const ini = n => n.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+const first = n => n.split(" ")[0];
+const total = j => j.stages.reduce((a, s) => a + s.a, 0);
+const curI = j => j.stages.findIndex(s => s.s !== "paid");
+const sumBy = (fn) => D().jobs.reduce((a, j) => a + j.stages.filter(fn).reduce((b, s) => b + s.a, 0), 0);
+const held = () => sumBy(s => s.s === "funded" || s.s === "started" || s.s === "review");
+const paid = () => sumBy(s => s.s === "paid");
+const waiting = () => sumBy(s => s.s === "unfunded");
+function status(j) {
+  if (!j.signed) return ["Waiting for signature", "amber"];
+  const i = curI(j); if (i < 0) return ["Finished", "green"];
+  const s = j.stages[i].s;
+  return s === "review" ? ["Waiting for approval", "amber"] : s === "started" ? ["In progress", "green"] : s === "funded" ? ["Ready to start", "green"] : ["Waiting for payment", "amber"];
+}
+/* profile: finished past work + approved stages of current jobs, each with before/after photos and the client's review */
+function profileData() {
+  const w = S.who, items = [];
+  PAST[w].forEach((p, n) => items.push({ client: p.client, title: p.title, place: p.place, date: p.date, done: true, review: p.review,
+    pairs: p.stages.map((st, i) => ({ n: st, b: sp(p.kind, false, n * 10 + i), a: sp(p.kind, true, n * 10 + i) })) }));
+  D().jobs.forEach(j => {
+    const ok = j.stages.filter(s => s.s === "paid" && s.ph && s.ph.b && s.ph.a);
+    if (!ok.length || (j.review && j.review.ok === false)) return;
+    items.unshift({ client: j.client, title: j.title, place: j.place, date: curI(j) < 0 ? "Dec 2026" : "In progress", done: curI(j) < 0, review: j.review,
+      pairs: ok.map((s, i) => ({ n: s.n, b: phUrl(j.kind, s.ph.b, false, j.id * 10 + i), a: phUrl(j.kind, s.ph.a, true, j.id * 10 + i) })) });
+  });
+  const revs = items.filter(x => x.review).map(x => x.review);
+  return { items, revs, avg: revs.length ? revs.reduce((a, r) => a + r.r, 0) / revs.length : 0, photos: items.reduce((a, x) => a + x.pairs.length * 2, 0), jobs: items.filter(x => x.done).length };
+}
+const starsH = (n) => `<span class="stars" aria-label="${n.toFixed(1)} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? "on" : ""}">★</i>`).join("")}</span>`;
+function profileCard(compact) {
+  const pd = profileData(), thumbs = pd.items.flatMap(x => x.pairs.map(p => p.a)).slice(0, 3);
+  return `<div class="pcard ${compact ? "c" : ""}"><div class="pthumbs">${thumbs.map(u => `<img src="${u}" alt="">`).join("")}</div>
+    <div class="pmeta"><b>${esc(PP().biz)}</b><span>${starsH(pd.avg)} ${pd.avg.toFixed(1)} · ${pd.revs.length} reviews · ${pd.photos} site photos</span><span class="l">ubuntupay.com/p/${PP().slug}</span></div></div>`;
+}
+function fundTargets(j) {
+  const i = curI(j), n = j.stages.length, half = Math.ceil(n / 2);
+  if (i < 0) return [];
+  if (j.plan === "all") return j.stages.map((s, k) => k).filter(k => j.stages[k].s === "unfunded");
+  if (j.plan === "two") return (i < half ? [...Array(half).keys()] : [...Array(n).keys()].slice(half)).filter(k => j.stages[k].s === "unfunded");
+  return j.stages[i].s === "unfunded" ? [i] : [];
+}
+const PLANS = { phase: ["Per stage", "Your client pays for each stage before you start it."], two: ["2 payments", "A deposit covers the first half of the stages. The second payment is due at the midpoint."], all: ["All up front", "Your client pays the full amount into escrow at the start. You're paid stage by stage."] };
+function payNow(stages, plan) {
+  const n = stages.length, half = Math.ceil(n / 2), t = stages.reduce((a, s) => a + s.a, 0);
+  return plan === "all" ? t : plan === "two" ? stages.slice(0, half).reduce((a, s) => a + s.a, 0) : (stages[0] ? stages[0].a : 0);
+}
+let toastT;
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+function addAct(text, amt = 0, kind = "") { D().activity.unshift(["Just now", text, amt, kind]); }
+async function run(fn) { if (S.busy) return; S.busy = true; render(); try { await fn(); } finally { S.busy = false; render(); } }
+
+/* ============================ ICONS ============================ */
+const I = {
+  house: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v14H6z" fill="none" stroke="var(--brand)" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  lock: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`,
+  bolt: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  receipt: `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  star: `<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  shield: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  id: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 10h4M14 14h4M6 16c.5-1.5 1.7-2 3-2s2.5.5 3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  mail: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  plus: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+  ask: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  share: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" stroke="currentColor" stroke-width="2"/></svg>`,
+  bank: `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  lockdata: `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="15" y="14" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>`
+};
+
+/* ============================ NAV ============================ */
+function nav() {
+  const app = S.view !== "site";
+  return `<header class="nav"><div class="in">
+    <button class="logo" data-go="${app ? "home" : "site"}">${I.house}Ubuntu Pay</button>
+    <nav class="links" aria-label="Main">${app
+      ? `<button class="${S.view === "home" ? "on" : ""}" data-go="home">Home</button><button class="${S.view === "new-job" ? "on" : ""}" data-go="new-job">New ${PP().word}</button><button class="${S.view === "profile" ? "on" : ""}" data-go="profile">Profile</button><button data-go="site">Website</button>`
+      : `<button data-scroll="how">How it works</button><button data-scroll="price">Pricing</button><button data-scroll="safe">Safety</button>`}</nav>
+    <div class="navr"><select id="who" aria-label="Account">${Object.keys(P).map(k => `<option value="${k}" ${k === S.who ? "selected" : ""}>${k === "me" ? "My account" : "Example " + P[k].short.toLowerCase()}</option>`).join("")}</select>
+      ${app ? `<span class="av" style="width:36px;height:36px;font-size:12px" title="${esc(PP().biz)}">${PP().init}</span>` : `<button class="btn sm" data-go="home" style="background:transparent;color:var(--navfg);border-color:rgba(255,255,255,.35)">Log in</button><button class="navbtn" data-go="join">Sign up</button>`}</div>
+  </div></header>`;
+}
+
+/* ============================ SITE ============================ */
+function site() {
+  const p = PP(), price = S.calc.price, fee = price * FEE;
+  return `${nav()}
+  <section class="hero"><div class="in">
+    <div class="pills" role="tablist" aria-label="I am">${Object.keys(P).filter(k => k !== "me").map(k => `<button role="tab" aria-selected="${k === S.who}" class="${k === S.who ? "on" : ""}" data-who="${k}">${P[k].label}</button>`).join("")}</div>
+    <div class="herogrid">
+      <div><h1 class="mega">Get paid for every stage of the ${p.word}.</h1>
+        <p class="lede">Your client's money is locked before you start each stage, and paid to you the day they approve it. No chasing, and no guessing whether they can pay.</p>
+        <div class="ctas"><button class="btn p" data-go="join">Sign up free</button><button class="btn" data-go="home">See an example account</button></div></div>
+      <div class="calc" id="price">
+        <div class="lbl clabel" aria-live="polite"><span id="cexpre">${S.calc.mine ? "Your price for" : "Example"}</span> <span class="crole" id="cexrole">${ROLES[EX[S.calc.ex].role].t}</span><b id="cexjob">${esc(EX[S.calc.ex].job)}</b><span class="hint">Type your own price to try it</span></div>
+        <div class="pricebox"><span>$</span><input id="cprice" type="text" inputmode="numeric" aria-label="${p.word} price in dollars" value="${price.toLocaleString("en-US")}"></div>
+        <div class="seg" role="group" aria-label="How your client pays">${Object.keys(PLANS).map(k => `<button class="${S.calc.plan === k ? "on" : ""}" data-cplan="${k}">${PLANS[k][0]}</button>`).join("")}</div>
+        <div id="calcRows">${calcRows(price, S.calc.plan)}</div>
+        <button class="btn p full" data-go="join">Sign up free and try it on a real ${p.word}</button>
+      </div>
+    </div>
+  </div></section>
+  <section class="sec"><div class="in">
+    <h2>Know you'll be paid before you start</h2>
+    <p class="sub">On a <span class="num" id="cmpP">${R(price)}</span> ${p.word}, here's how much of your money is already secured before you begin the work, three ways.</p>
+    <div class="cmp" id="cmp">${cmpRows(price)}</div>
+  </div></section>
+  <section class="sec contract" style="padding-top:0"><div class="in">
+    <div class="ctgrid">
+      <div><span class="eyebrow">The new contract</span><h2>A contract with the money already in it</h2>
+        <p class="sub" style="margin-bottom:18px">A normal contract is a promise to pay. With Ubuntu Pay, your client signs and pays into escrow, so every stage in the agreement is backed by real money. The agreement does the enforcing, not you.</p>
+        <div class="ctas"><button class="btn p" data-go="join">Sign up and use our contract</button></div></div>
+      <ul class="ctpoints">
+        <li><b>Use our contract and terms</b><span>A plain-language agreement for building and design work, with your stages, "done when" lines, payment rules, changes and disputes already set out. Ready the moment you set up a ${p.word}.</span></li>
+        <li><b>Or bring your own</b><span>Upload the contract you already use. We attach the stages and payment schedule, so the money still follows it.</span></li>
+        <li><b>Put it in your quotes and tenders</b><span>"Payment protected by Ubuntu Pay escrow" tells a client, or a tender panel, that the money is safe before they've met you.</span></li>
+        <li><b>Every clause has money behind it</b><span>Nothing is paid until a stage is approved, nothing starts until it's funded, and every change is signed and paid for before it's built.</span></li>
+      </ul>
+    </div>
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="in three">
+    <div><div class="ic">${I.lock}</div><h3>Locked before you start</h3><p>Every stage is paid into escrow before you begin it. If the money isn't there, you don't start.</p></div>
+    <div><div class="ic">${I.bolt}</div><h3>Paid the same day</h3><p>Your client approves with one tap. No reply in 48 hours counts as approved. The money goes straight to your bank.</p></div>
+    <div><div class="ic">${I.star}</div><h3>A profile that wins work</h3><p>Every paid ${p.word} adds photos and a verified review to your public page. Share it with your next client.</p></div>
+  </div></section>
+  <section class="sec" id="how" style="background:var(--surface)"><div class="in">
+    <h2>How it works</h2><p class="sub">Four steps, all by text message. Your client never needs to download an app.</p>
+    <div class="steps4">
+      <div><i>1</i><b>Describe the ${p.word}</b><span>Type it, upload a voice memo or upload a document. AI splits it into stages you can edit.</span></div>
+      <div><i>2</i><b>Send one link</b><span>Your client reads the agreement, signs and pays into escrow, all from a text message.</span></div>
+      <div><i>3</i><b>Do the work</b><span>Finish a stage, add photos, tap done. Your client gets a message to check it.</span></div>
+      <div><i>4</i><b>Approved means paid</b><span>The money for that stage goes to your bank the same day, with a lien waiver for your client.</span></div>
+    </div>
+    <div class="alsoemail"><span class="ic">${I.mail}</span><span><b>Prefer email? Every message also goes by email.</b> Same link, same buttons to sign, approve and pay, so your client can use whichever they check first. Office clients and firms often prefer email.</span></div>
+  </div></section>
+  <section class="sec" id="safe"><div class="in">
+    <h2>Safe at every step</h2><p class="sub">For you and for your client.</p>
+    <div class="safe">
+      <div><span class="ic">${I.shield}</span><span><b>Held by a licensed escrow partner</b><span>Client money sits with [licensed escrow partner] in a separate account, never with Ubuntu Pay or the provider.</span></span></div>
+      <div><span class="ic">${I.id}</span><span><b>ID and bank checked</b><span>Every provider's ID and payout account is verified before they can send an agreement.</span></span></div>
+      <div><span class="ic">${I.star}</span><span><b>Reviews from real, paid work</b><span>Only clients who paid through Ubuntu Pay can leave a review, so ratings can't be faked.</span></span></div>
+      <div><span class="ic">${I.lockdata}</span><span><b>Your data protected</b><span>Personal details are used only to run the ${p.word}, and never sold.</span></span></div>
+    </div>
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="in"><div class="endcta"><h2>Stop chasing payments</h2><p style="margin:0;max-width:46ch">Builders, trades and architects: sign up in a minute and send your first agreement today.</p><button class="btn p" data-go="join">Sign up free</button></div></div></section>
+  <footer><div class="in">Ubuntu Pay prototype · example data, no real payments · Boston, Massachusetts</div></footer>`;
+}
+function cmpRows(price) {
+  const w = P[S.who].word;
+  const rows = [
+    ["win", "UH", "With Ubuntu Pay", "Each stage is paid into escrow before you start it, so all of it is covered", price, 100, ""],
+    ["", "1/3", "Taking a one-third deposit", "A third is in your hands. You chase the client for the rest", price / 3, 33, `${R(price * 2 / 3)} at risk`],
+    ["", "$0", "No deposit, invoice at the end", `You do the whole ${w} first. Nothing is in your hands until they pay`, 0, 3, `All ${R(price)} at risk`]
+  ];
+  return rows.map(([c, ic, t, d, v, pct, risk]) => `<div class="bar ${c}"><span class="fill" style="width:${pct}%"></span><span class="ico">${c ? I.house.replace('viewBox', 'width="30" height="30" viewBox') : ic}</span>
+    <span class="t"><b>${t}</b><span class="${risk ? "risk" : ""}">${risk ? risk + " · " : ""}${d}</span></span><span class="v"><b class="num">${R(v)}</b><small>safe before you start</small></span></div>`).join("");
+}
+/* The calculator is a live demo: their price, split into stages, showing when the client pays in and when they get paid. */
+function calcRows(price, plan) {
+  const ex = EX[S.calc.ex], n = ex.stages.length, half = Math.ceil(n / 2);
+  const st = ex.stages.map(([nm, pct]) => ({ nm, a: Math.round(price * pct / 10000) * 100 }));
+  if (st.length) st[n - 1].a += price - st.reduce((a, s) => a + s.a, 0);
+  const when = k => plan === "all" ? "Paid in at the start" : plan === "two" ? (k < half ? "Paid in with the deposit" : "Paid in at the midpoint") : "Paid in before you start it";
+  const first = plan === "all" ? price : plan === "two" ? st.slice(0, half).reduce((a, s) => a + s.a, 0) : (st[0] ? st[0].a : 0);
+  return `<div class="cbefore"><span class="ic">${I.lock}</span><span>Before you start, your client has already paid <b class="num">${R(first)}</b> into escrow.</span></div>
+    <ol class="cstages">${st.map((s, k) => `${plan === "two" && k === half ? `<li class="cmid"><span>Midpoint: client pays <b class="num">${R(price - first)}</b> before stage ${half + 1}</span></li>` : ""}
+      <li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(s.nm)}</b><small>${when(k)}</small></span><span class="ca"><b class="num">${R(s.a * (1 - FEE))}</b><small>to you on approval</small></span></li>`).join("")}</ol>
+    <div class="you"><span class="lbl">You get in total</span><b class="num">${R(price * (1 - FEE))}</b></div>
+    <p class="note" style="margin:6px 0 0">After the 2% fee (${R(price * FEE)}). Paid out the same day your client approves each stage. Free to sign up and send.</p>`;
+}
+function updateCalc() {
+  const raw = (document.getElementById("cprice").value || "").replace(/[^\d]/g, "");
+  const price = Math.min(10000000, parseInt(raw || "0", 10)); S.calc.price = price;
+  document.getElementById("calcRows").innerHTML = calcRows(price, S.calc.plan);
+  document.getElementById("cmpP").textContent = R(price);
+  document.getElementById("cmp").innerHTML = cmpRows(price);
+}
+
+/* ============================ HOME (PayPal-style) ============================ */
+function home() {
+  const p = PP(), d = D();
+  const todo = [], wait_ = [];
+  d.jobs.forEach(j => {
+    const i = curI(j), c = first(j.client);
+    if (!j.signed) todo.push(["w", `${c} hasn't signed yet`, `${j.title} · sent ${j.isNew ? "just now" : "3 days ago"}`, `<button class="btn sm" data-remind="${j.id}">Remind</button>`]);
+    else if (i >= 0 && j.stages[i].s === "funded") todo.push(["a", `Ready to start ${j.stages[i].n.toLowerCase()}`, `${j.title} for ${c} · take a before photo to start`, `<button class="btn sm p" data-open="${j.id}">Start</button>`]);
+    else if (i >= 0 && j.stages[i].s === "started") todo.push(["a", `Finished ${j.stages[i].n.toLowerCase()}?`, `${j.title} for ${c} · take an after photo and send it to ${c}`, `<button class="btn sm p" data-open="${j.id}">Finish</button>`]);
+    else if (i >= 0 && j.stages[i].s === "unfunded") todo.push(["a", `Ask ${c} to pay for ${j.stages[i].n.toLowerCase()}`, `${j.title} · you start once it's paid`, `<button class="btn sm" data-ask="${j.id}">Send request</button>`]);
+    else if (i >= 0 && j.stages[i].s === "review") wait_.push(["g", `${c} is checking ${j.stages[i].n.toLowerCase()}`, `${R(j.stages[i].a)} is paid to you when ${c} approves, or automatically in 48 hours`, ""]);
+  });
+  const tasks = S.who === "me"
+    ? [["Create your account", true], ["Choose your type of work", true], ["Check your ID", S.acct.id, "data-verify"], ["Add your bank account", S.acct.bank, "data-addbank"], ["Add photos of past work", S.acct.past, "data-addpast"]]
+    : [["Create your account", true], ["Choose your type of work", true], ["Check your ID", true], ["Add your bank account", true], ["Add photos of past work", false, "data-addpast"]];
+  const setupDone = tasks.filter(t => t[1]).length, nextT = tasks.find(t => !t[1]);
+  return `${nav()}<main class="in app">
+    <div class="hello"><h1>Hello, ${esc(p.user)}</h1><button class="btn p" data-go="new-job">${I.plus.replace('width="24" height="24"', 'width="18" height="18"')} New ${p.word}</button></div>
+    ${moneyHero()}
+    <div class="grid">
+      <div class="col">
+        <div class="card"><h2>Needs you</h2>${todo.length ? `<div class="todo">${todo.map(t => `<div><span class="dot ${t[0]}"></span><span class="tx">${esc(t[1])}<small>${esc(t[2])}</small></span>${t[3]}</div>`).join("")}</div>` : `<p class="note" style="font-size:14px">Nothing right now. We'll message you by text when something needs you.</p>`}
+          ${wait_.length ? `<div class="todo" style="border-top:1px solid var(--line);padding-top:12px">${wait_.map(t => `<div><span class="dot ${t[0]}"></span><span class="tx">${esc(t[1])}<small>${esc(t[2])}</small></span></div>`).join("")}</div>` : ""}</div>
+        <div class="card"><div class="hd"><h2>Your ${p.word}s</h2><span class="note">${d.jobs.length} active</span></div>
+          ${d.jobs.length ? "" : `<p class="note" style="font-size:14px">No ${p.word}s yet. Describe your first one and send it to your client by text.</p><button class="btn p" data-go="new-job" style="align-self:flex-start">New ${p.word}</button>`}<div class="jobs">${d.jobs.map(j => { const [st, c] = status(j), t = total(j), pd = j.stages.filter(s => s.s === "paid").reduce((a, s) => a + s.a, 0);
+            return `<button class="job ${j.id === S.newId ? "new" : ""}" data-open="${j.id}"><span class="av">${ini(j.client)}</span><span class="tx"><b>${esc(j.client)}</b><span>${esc(j.title)}${j.place ? " · " + esc(j.place) : ""}</span><span class="prog"><i style="width:${t ? pd / t * 100 : 0}%"></i></span></span>
+              <span class="rt"><b class="num">${R(t)}</b><span class="chip ${c}">${st}</span></span></button>`; }).join("")}</div></div>
+      </div>
+      <div class="col">
+        <div class="card setup"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--brand)" stroke-width="3" stroke-dasharray="${setupDone / 5 * 94.2} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${setupDone}/5</text></svg>
+          <div style="flex:1;min-width:0"><b>${nextT ? "Set up your account" : "Your account is set up"}</b><span>${nextT ? `Next: ${nextT[0].charAt(0).toLowerCase() + nextT[0].slice(1)}.` : "You're ready to send agreements and get paid."}</span>
+          ${nextT ? `<button class="link" ${nextT[2]} style="margin-top:4px">${nextT[0].replace("your ", "").replace("Add photos of past work", "Add past work")} →</button>` : ""}</div></div>
+        <div class="card"><div class="qa">
+          <button data-go="new-job"><i>${I.plus}</i>New ${p.word}</button>
+          <button data-askany><i>${I.ask}</i>Ask for payment</button>
+          <button data-share><i>${I.share}</i>Share profile</button>
+          <button data-bank><i>${I.bank}</i>Payout account</button></div></div>
+        <div class="card"><h2>Recent activity</h2><div class="act">${d.activity.slice(0, 6).map(a => `<div><span>${esc(a[1])}<small>${a[0]}${a[3] === "held" ? " · held in escrow" : a[3] === "plus" ? " · paid to your bank" : ""}</small></span><span class="amt num ${a[3]}">${a[2] ? (a[3] === "plus" ? "+" : "") + R(a[2]) : ""}</span></div>`).join("")}</div></div>
+        <div class="card"><h2>Work with again</h2>${d.jobs.length ? "" : `<p class="note">Clients you work with appear here.</p>`}<div class="clients">${d.jobs.map(j => `<button data-again="${esc(j.client)}"><span class="av">${ini(j.client)}</span>${esc(first(j.client))}</button>`).join("")}</div></div>
+        <div class="card"><h2>Payout account</h2>${S.who === "me" && !S.acct.bank ? `<span class="note" style="font-size:14px">Not added yet. Payouts need a verified bank account.</span><button class="btn sm" data-addbank style="align-self:flex-start">Add my bank</button>` : `<div class="bank"><span class="card-ic"></span><span><b>${S.who === "me" ? "Bank •••• 0000" : "Checking •••• 4521"}</b><br><span class="note">Verified · payouts arrive the same day</span></span></div>`}</div>
+        <div class="card"><h2>Connections</h2><div class="integr">${INTEGRATIONS.map(x => `<div><span>${x[0]}<br><code>${x[2]}</code></span><span>${x[1]} <span class="chip grey">mock</span></span></div>`).join("")}</div>
+          <p class="note">Every action goes through one <code>api</code> layer, so each service can be connected without changing the screens.</p></div>
+        
+      </div>
+    </div></main>`;
+}
+
+/* ============================ MONEY PANEL ============================
+   The most important thing on the home screen: where the money is, for all jobs or one job. */
+function moneyHero() {
+  const d = D(), p = PP(), jobs = d.jobs;
+  const sel = S.hsel !== "all" && jobs.find(j => j.id === S.hsel) ? S.hsel : "all";
+  const J1 = sel === "all" ? null : jobs.find(j => j.id === sel);
+  const tabs = [["all", `All ${p.word}s`, `${jobs.length} active`]].concat(jobs.map(j => [j.id, j.client, j.title]));
+  const st = J1 ? J1.stages : jobs.flatMap(j => j.stages);
+  const sum = f => st.filter(f).reduce((a, s) => a + s.a, 0);
+  const isHeld = s => s.s === "funded" || s.s === "started";
+  const Pd = sum(s => s.s === "paid"), Rv = sum(s => s.s === "review"), Hd = sum(isHeld), Wt = sum(s => s.s === "unfunded");
+  const H = Hd + Rv, T = Pd + H + Wt;
+  const cls = s => s.s === "paid" ? "pd" : s.s === "review" ? "rv" : isHeld(s) ? "hd" : "td";
+  const word = s => s.s === "paid" ? "Paid to you" : s.s === "review" ? "Being checked" : s.s === "started" ? "Held · in progress" : s.s === "funded" ? "Held · ready to start" : "Still to be paid in";
+  const segs = J1 ? J1.stages.map(s => ({ c: cls(s), a: s.a, n: s.n }))
+    : [["pd", Pd, "Paid to you"], ["rv", Rv, "Being checked"], ["hd", Hd, "Held, not started"], ["td", Wt, "Still to be paid in"]].filter(x => x[1] > 0).map(([c, a, n]) => ({ c, a, n }));
+  const bar = T ? `<div class="mbar" role="img" aria-label="Where the money is">${segs.map(s => `<i class="${s.c}" style="flex:${s.a}" title="${esc(s.n)}: ${R(s.a)}"></i>`).join("")}</div>` : `<div class="mbar"><i class="td" style="flex:1"></i></div>`;
+  let detail, now = "";
+  if (J1) {
+    detail = `<ol class="mstages">${J1.stages.map((s, k) => `<li class="${cls(s)} ${k === curI(J1) && J1.signed ? "cur" : ""}"><span class="dot"></span><span><b>${k + 1}. ${esc(s.n)}</b><small>${R(s.a)} · ${word(s)}</small></span></li>`).join("")}</ol>`;
+    const i = curI(J1), c = first(J1.client), cs = J1.stages[i];
+    const [txt, btn] = !J1.signed ? [`Waiting for ${c} to sign the agreement`, `<button class="btn sm" data-remind="${J1.id}">Remind ${esc(c)}</button>`]
+      : i < 0 ? [`Finished. Everything has been paid to you.`, `<button class="btn sm" data-open="${J1.id}">Open</button>`]
+      : cs.s === "funded" ? [`Next: start ${cs.n.toLowerCase()}. ${R(cs.a)} is already held for it.`, `<button class="btn sm p" data-open="${J1.id}">Start with a before photo</button>`]
+      : cs.s === "started" ? [`Now: ${cs.n.toLowerCase()}. ${R(cs.a)} is paid to you once ${c} approves.`, `<button class="btn sm p" data-open="${J1.id}">Finish with an after photo</button>`]
+      : cs.s === "review" ? [`${c} is checking ${cs.n.toLowerCase()}. ${R(cs.a)} is paid when approved, or automatically in 48 hours.`, `<button class="btn sm" data-open="${J1.id}">Open</button>`]
+      : [`${c} needs to pay for ${cs.n.toLowerCase()} before you start it.`, `<button class="btn sm" data-ask="${J1.id}">Ask ${esc(c)} to pay</button>`];
+    now = `<div class="mnow"><span>${esc(txt)}</span>${btn}</div>`;
+  } else {
+    detail = `<div class="mlegend">${[["pd", "Paid to you", Pd], ["rv", "Being checked", Rv], ["hd", "Held, not started", Hd], ["td", "Still to be paid in", Wt]].map(([c, n, a]) => `<span><i class="${c}"></i>${n} <b class="num">${R(a)}</b></span>`).join("")}</div>`;
+  }
+  return `<section class="mhero" aria-label="Your money">
+    <div class="mtabs" role="tablist" aria-label="Choose a ${p.word}">${tabs.map(([id, a, b]) => `<button role="tab" aria-selected="${id === sel}" class="${id === sel ? "on" : ""}" data-hsel="${id}"><b>${esc(a)}</b><span>${esc(b)}</span></button>`).join("")}</div>
+    <div class="mbody">
+      <div class="mmain"><span class="mlbl">Held safely for you${J1 ? ` · ${esc(J1.title)}` : ""}</span><div class="mbig num">${R(H)}</div>
+        <p>${J1 ? `${esc(first(J1.client))} has already paid this into escrow.` : "Your clients have already paid this into escrow."} It comes to you stage by stage as they approve.</p></div>
+      <div class="mside"><div><span>Paid to you</span><b class="num">${R(Pd)}</b></div><div><span>Still to be paid in</span><b class="num">${R(Wt)}</b></div><div><span>${J1 ? `${p.word.charAt(0).toUpperCase() + p.word.slice(1)} total` : "All active work"}</span><b class="num">${R(T)}</b></div></div>
+    </div>
+    ${bar}${detail}${now}
+    <p class="mfee">The ${Math.round(FEE * 100)}% fee comes off each payout.</p>
+  </section>`;
+}
+
+/* ============================ NEW JOB ============================ */
+function freshDraft(client = "") {
+  const p = PP();
+  return { step: 1, client: client || p.newClient[0], phone: client ? "" : p.newClient[1], title: p.job, brief: p.brief, mode: "text", price: p.price, plan: "two", stages: [], err: "", job: null };
+}
+function newJob() {
+  const p = PP(), d = S.draft, t = d.stages.reduce((a, s) => a + s.a, 0), now = payNow(d.stages, d.plan);
+  const steps = ["Describe", "Stages and price", "Send"];
+  let body = "";
+  if (d.step === 1) body = `
+    <div class="row2"><label class="f">Client's name<input id="dclient" type="text" data-d="client" value="${esc(d.client)}"></label>
+      <label class="f">Client's mobile number<input id="dphone" type="tel" data-d="phone" value="${esc(d.phone)}" placeholder="(617) 555-0110"></label></div>
+    <label class="f">What's the ${p.word} called?<input id="dtitle" type="text" data-d="title" value="${esc(d.title)}"></label>
+    <div class="seg" role="group" aria-label="How to describe it">${[["text", "Type it"], ["voice", "Voice memo"], ["doc", "Document"]].map(([k, n]) => `<button class="${d.mode === k ? "on" : ""}" data-mode="${k}">${n}</button>`).join("")}</div>
+    ${d.mode !== "text" ? `<label class="f">${d.mode === "voice" ? "Upload a voice memo" : "Upload a quote request, plan or photo of a list"}<input id="dfile" type="file" accept="${d.mode === "voice" ? "audio/*,.ogg,.opus,.m4a,.mp3" : ".pdf,.doc,.docx,.txt,image/*"}"><small>Prototype: any file gives a sample result.</small></label>` : ""}
+    <label class="f">Describe the ${p.word} <small>in your words or your client's</small><textarea id="dbrief" data-d="brief">${esc(d.brief)}</textarea></label>
+    <label class="f">Total price<input id="dprice" type="number" min="0" step="100" data-d="price" value="${d.price}"></label>
+    ${d.err ? `<p class="err">${esc(d.err)}</p>` : ""}
+    <div class="ctas"><button class="btn p" data-mk>Make the stages</button></div>`;
+  if (d.step === 2) body = `
+    <p class="note" style="font-size:14px;margin:0">AI split the ${p.word} into stages in the order you'll do them. Change names and amounts, add or remove stages.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">${d.stages.map((s, i) => `<div class="stg"><span class="n">${i + 1}</span><input id="sn${i}" type="text" data-sn="${i}" value="${esc(s.n)}" aria-label="Stage ${i + 1} name"><input id="sa${i}" type="number" min="0" step="100" data-sa="${i}" value="${s.a}" aria-label="Stage ${i + 1} amount" class="num"><button class="x" data-rm="${i}" aria-label="Remove stage ${i + 1}">×</button></div>`).join("")}</div>
+    <button class="link" data-addstage>+ Add a stage</button>
+    <div class="f">How your client pays<div class="seg">${Object.keys(PLANS).map(k => `<button class="${d.plan === k ? "on" : ""}" data-plan="${k}">${PLANS[k][0]}</button>`).join("")}</div></div>
+    <p class="planx">${PLANS[d.plan][1]}</p>
+    ${d.err ? `<p class="err">${esc(d.err)}</p>` : ""}
+    <div class="ctas"><button class="btn" data-step="1">Back</button><button class="btn p" data-step="3">Next: send</button></div>`;
+  if (d.step === 3) body = `
+    <p class="note" style="font-size:14px;margin:0">${esc(first(d.client))} gets this by text and by email. Nothing to download.</p>
+    <div class="wa">Hi ${esc(first(d.client))}, it's ${esc(p.user)} from ${esc(p.biz)}. Here's the agreement for <b>${esc(d.title.toLowerCase())}</b>: ${d.stages.length} stages, ${R(t)}. Your money is held safely and only paid to me as you approve each stage.<br><span class="l">ubuntupay.com/a/…</span>${profileCard(true)}</div>
+    <p class="note">Every agreement you send includes your profile, so a new client sees your past work, before and after photos and reviews before they sign.</p>
+    ${S.who === "me" && !(S.acct.id && S.acct.bank) ? `<div class="card" style="border-color:var(--amber);background:var(--amber-soft);padding:14px;gap:10px"><b>Before your first agreement: check your ID and bank (about 2 minutes)</b><span class="note" style="font-size:13px">Clients pay into escrow, so we need to know who you are and where to send your money.</span>
+      <div class="cta-row" style="margin:0">${S.acct.id ? `<span class="chip green">✓ ID checked</span>` : `<button class="btn sm" data-verify>Check my ID</button>`}${S.acct.bank ? `<span class="chip green">✓ Bank added</span>` : `<button class="btn sm" data-addbank>Add my bank</button>`}</div></div>` : ""}
+    <div class="ctas"><button class="btn" data-step="2">Back</button><button class="btn g" data-send ${S.who === "me" && !(S.acct.id && S.acct.bank) ? "disabled" : ""}>Send to ${esc(first(d.client))} by text</button></div>`;
+  return `${nav()}<main class="in app ${S.busy ? "busy" : ""}">
+    <div class="hello"><h1>New ${p.word}</h1><button class="back" data-go="home">Cancel</button></div>
+    <ol class="stepper">${steps.map((s, i) => `<li class="${i + 1 === d.step ? "on" : i + 1 < d.step ? "done" : ""}">${i + 1}. ${s}</li>`).join("")}</ol>
+    <div class="wiz"><div class="card">${S.busy ? `<p class="note" style="font-size:14px">${d.step === 1 ? "Reading your description…" : "Sending…"}</p>` : ""}${body}</div>
+      <div class="card sumcard"><span class="lbl" style="font-weight:700">${esc(d.title || "Your " + p.word)}</span>
+        <div class="you" style="border:0;padding:0"><span class="note" style="font-size:14px">Client pays</span><b class="num" id="sumT">${R(t || d.price)}</b></div>
+        <div class="facts" style="display:flex;flex-direction:column;gap:10px;font-size:14px">
+          <div style="display:flex;justify-content:space-between"><span>Fee (2%)</span><span class="num" id="sumF">−${R((t || d.price) * FEE)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-weight:800"><span>You get</span><span class="num" id="sumY">${R((t || d.price) * (1 - FEE))}</span></div>
+          <div style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span>Client pays first</span><span class="num" id="sumN">${d.stages.length ? R(now) : "after stages"}</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Paid out to</span><span>Checking •••• 4521</span></div>
+          <div style="display:flex;justify-content:space-between"><span>Arrives</span><span>Same day as each approval</span></div>
+        </div></div>
+    </div></main>`;
+}
+function updateSum() {
+  const d = S.draft; if (!d) return; const t = d.stages.reduce((a, s) => a + s.a, 0) || d.price;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set("sumT", R(t)); set("sumF", "−" + R(t * FEE)); set("sumY", R(t * (1 - FEE))); if (d.stages.length) set("sumN", R(payNow(d.stages, d.plan)));
+}
+
+/* ============================ JOB ============================ */
+function jobView() {
+  const p = PP(), j = D().jobs.find(x => x.id === S.jobId);
+  if (!j) { S.view = "home"; return home(); }
+  const i = curI(j), [st, c] = status(j), c1 = first(j.client), t = total(j);
+  const h = j.stages.filter(s => s.s === "funded" || s.s === "started" || s.s === "review").reduce((a, s) => a + s.a, 0), pd = j.stages.filter(s => s.s === "paid").reduce((a, s) => a + s.a, 0);
+  const targets = fundTargets(j);
+  const shot = (s, k, which) => {
+    const v = s.ph && s.ph[which];
+    return v ? `<figure class="shot"><img src="${phUrl(j.kind, v, which === "a", j.id * 10 + k)}" alt="${which === "b" ? "Before" : "After"} photo of ${esc(s.n)}"><figcaption>${which === "b" ? "Before" : "After"}</figcaption></figure>`
+      : `<label class="shot empty" for="p${which}-${k}"><span>${which === "b" ? "Take a before photo" : "Take an after photo"}</span><input id="p${which}-${k}" type="file" accept="image/*" capture="environment" data-photo="${which}" data-k="${k}"></label>`;
+  };
+  const rows = j.stages.map((s, k) => {
+    const isCur = k === i && j.signed; let ops = "", sub = "", work = "";
+    if (s.s === "paid") { sub = "Approved and paid to you"; if (s.ph && s.ph.b) work = `<div class="shots">${shot(s, k, "b")}${shot(s, k, "a")}</div>`; }
+    else if (s.s === "review") { sub = `Sent to ${c1} by text and email. Paid when approved, or automatically in 48 hours.`; work = `<div class="shots">${shot(s, k, "b")}${shot(s, k, "a")}</div>`; if (isCur) ops = `<span class="demo">Demo</span><button class="btn sm" data-approve="${k}">${esc(c1)} approves</button>`; }
+    else if (s.s === "started") {
+      sub = "In progress. When it's finished, take an after photo from the same spot.";
+      if (isCur) work = `<div class="shots">${shot(s, k, "b")}${shot(s, k, "a")}</div>
+        ${s.ph.a ? `<div class="preview"><span class="mini">What ${esc(c1)} gets by text and email</span><div class="wa">${esc(PP().user)} finished <b>${esc(s.n.toLowerCase())}</b>. Here's before and after. Please check it and approve, or ask for changes, within 48 hours. A lien waiver for this stage is sent when it's paid.<div class="mini2"><img src="${phUrl(j.kind, s.ph.b, false, j.id * 10 + k)}" alt=""><img src="${phUrl(j.kind, s.ph.a, true, j.id * 10 + k)}" alt=""></div><span class="l">Check the work ↗</span></div></div>
+          <div class="cta-row"><button class="btn g" data-complete="${k}">Mark complete and send to ${esc(c1)}</button><button class="link" data-retake="a" data-k="${k}">Retake</button></div>`
+          : `<div class="cta-row"><button class="link" data-sample="a" data-k="${k}">Use a sample photo (demo)</button></div>`}`;
+    }
+    else if (s.s === "funded") {
+      sub = isCur ? "Paid into escrow. Take a before photo to start." : "Paid into escrow";
+      if (isCur) work = `<div class="shots">${shot(s, k, "b")}</div>
+        <div class="cta-row">${s.ph && s.ph.b ? `<button class="btn p" data-start="${k}">Start ${esc(s.n.toLowerCase())}</button><button class="link" data-retake="b" data-k="${k}">Retake</button>` : `<button class="btn p" disabled>Start ${esc(s.n.toLowerCase())}</button><button class="link" data-sample="b" data-k="${k}">Use a sample photo (demo)</button>`}</div>`;
+    }
+    else { sub = j.signed ? (targets.includes(k) ? `Waiting for ${c1} to pay` : "Paid in later") : "Starts once the agreement is signed"; if (isCur && targets.length) ops = `<button class="btn sm" data-ask="${j.id}">Ask ${esc(c1)} to pay ${R(targets.reduce((a, x) => a + j.stages[x].a, 0))}</button><span class="demo">Demo</span><button class="btn sm" data-fund="${j.id}">${esc(c1)} pays</button>`; }
+    return `<div class="stage ${s.s === "paid" ? "paid" : isCur ? "cur" : ""}"><span class="n">${s.s === "paid" ? "✓" : k + 1}</span><span class="tx"><b>${esc(s.n)}</b><span>${sub}</span></span><span class="ops"><b class="num">${R(s.a)}</b>${ops}</span>${work ? `<div class="work">${work}</div>` : ""}</div>`;
+  }).join("");
+  const finished = j.signed && i < 0;
+  const rvCard = !finished ? "" : j.review
+    ? `<div class="card"><h2>${esc(c1)}'s review</h2><div>${starsH(j.review.r)}</div><p style="margin:0">"${esc(j.review.c)}"</p><p class="note">${j.review.ok ? "It's on your profile, under the photos from this job." : `${esc(c1)} asked to keep the photos private, so this job isn't shown on your profile.`}</p><button class="btn" data-go="profile" style="align-self:flex-start">See your profile</button></div>`
+    : `<div class="card" style="border-color:var(--green)"><h2>Job finished. ${esc(c1)} can now leave a review</h2><p class="note" style="font-size:14px">We asked ${esc(c1)} by text. The review appears on your profile under the before and after photos from this job.</p>
+      <div class="bview"><span class="demo">Demo</span> <span class="mini">What ${esc(c1)} sees</span>
+        <div class="rate" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rv.r ? "on" : ""}" data-rstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
+        <label class="f">How was working with ${esc(PP().user)}?<textarea id="rvtext" placeholder="What went well? What could be better?">${esc(S.rv.c)}</textarea></label>
+        <label class="chkl"><input id="rvok" type="checkbox" ${S.rv.ok ? "checked" : ""}> ${esc(PP().user)} may show the photos of this job on their profile (no address, no people)</label>
+        <button class="btn g" data-postrev ${S.rv.r ? "" : "disabled"} style="align-self:flex-start">Post review</button></div></div>`;
+  return `${nav()}<main class="in app ${S.busy ? "busy" : ""}">
+    <button class="back" data-go="home">← Home</button>
+    <div class="hello"><div style="display:flex;gap:14px;align-items:center"><span class="av" style="width:52px;height:52px">${ini(j.client)}</span><div><h1 style="font-size:24px">${esc(j.title)}</h1><span class="note" style="font-size:14px">${esc(j.client)}${j.place ? " · " + esc(j.place) : ""} · ${PLANS[j.plan][0]}</span></div></div><span class="chip ${c}" style="font-size:14px;padding:6px 12px">${st}</span></div>
+    <div class="grid"><div class="col">
+      ${!j.signed ? `<div class="card" style="border-color:var(--amber)"><h2>Waiting for ${esc(c1)} to sign</h2><p class="note" style="font-size:14px">We sent the agreement to ${esc(c1)} by text. Work starts once it's signed and the first payment is in.</p>
+        <div class="cta-row"><button class="btn" data-remind="${j.id}">Send a reminder</button><span class="demo" style="align-self:center">Demo</span><button class="btn g" data-signfund="${j.id}">${esc(c1)} signs and pays</button></div></div>` : ""}
+      <div class="card"><h2>Stages</h2><p class="note" style="font-size:13px">Before photo to start, after photo to finish. These photos go to ${esc(c1)} for approval and, once paid, onto your profile.</p><div class="stages">${rows}</div></div>
+      ${rvCard}
+    </div><div class="col">
+      <div class="card money"><span class="lbl">Held safely for this ${p.word}</span><div class="big num" style="font-size:48px">${R(h)}</div>
+        <div class="trio"><div><span>Paid to you</span><b class="num">${R(pd)}</b></div><div><span>Total</span><b class="num">${R(t)}</b></div></div></div>
+      <div class="card"><h2>Client's link</h2><span class="num" style="font-weight:700">${esc(j.link)}</span><p class="note">${esc(c1)} can open this any time by text to see progress, approve stages and pay.</p></div>
+    </div></div></main>`;
+}
+
+/* ============================ PROFILE ============================ */
+function profile() {
+  const p = PP(), pd = profileData();
+  return `${nav()}<main class="in app">
+    <div class="phero"><span class="av" style="width:72px;height:72px;font-size:24px">${p.init}</span><div><h1 style="font-size:30px">${esc(p.biz)}</h1>
+      <p class="note" style="font-size:15px;margin:2px 0 8px">${esc(S.who === "me" && S.acct ? `${ROLES[S.acct.role].t} · ${S.acct.type === "firm" ? "Firm" : "Independent"} · ${S.acct.work.join(", ")} · ${S.acct.area}` : { builder: "Firm · Bathrooms, kitchens and remodeling · Boston", trade: "Independent · Plumbing, water heaters and drainage · Boston", architect: "Firm · House plans, extensions and permit drawings · Boston" }[S.who])}</p>
+      <div class="badges"><span class="chip green">✓ ID checked</span><span class="chip green">✓ Bank verified</span><span class="chip grey">Paid through escrow</span></div></div></div>
+    <div class="pstats"><div><b class="num">${pd.avg.toFixed(1)}</b>${starsH(pd.avg)}<span>${pd.revs.length} reviews</span></div><div><b class="num">${pd.jobs}</b><span>${p.word}s finished on Ubuntu Pay</span></div><div><b class="num">${pd.photos}</b><span>before and after photos</span></div><div><b>0</b><span>payment disputes</span></div></div>
+    <p class="note" style="font-size:14px;max-width:70ch">Every photo here was taken in the app when a stage started and when it finished. Every review comes from a client who paid through Ubuntu Pay, written under the photos of their own ${p.word}.</p>
+    <div class="share card"><div class="hd"><span><b>Your profile link</b><br><span class="note">Only you see this box. The same profile is attached to every agreement you send.</span></span></div>
+      <div class="cta-row" style="margin:0;align-items:center"><span class="num" style="font-weight:700">ubuntupay.com/p/${p.slug}</span><button class="btn sm" data-copyprof>Copy link</button></div></div>
+    ${pd.items.length ? "" : `<div class="card"><b>No work on your profile yet</b><span class="note" style="font-size:14px">Every ${p.word} you run through Ubuntu Pay adds its before and after photos here, with your client's review underneath. You can also add past work now; it's marked "added by you" until a client confirms it.</span><button class="btn sm" data-addpast style="align-self:flex-start">Add past work</button></div>`}
+    <div class="port">${pd.items.map(x => `<article class="card pj">
+      <div class="hd"><span><b style="font-size:17px">${esc(x.title)}</b><br><span class="note">${esc(x.place)} · ${x.date}</span></span>${x.done ? `<span class="chip green">Finished</span>` : `<span class="chip amber">In progress</span>`}</div>
+      <div class="pairs">${x.pairs.map(pr => `<div class="pair"><div class="ba"><figure class="shot"><img src="${pr.b}" alt="Before: ${esc(pr.n)}" loading="lazy"><figcaption>Before</figcaption></figure><figure class="shot"><img src="${pr.a}" alt="After: ${esc(pr.n)}" loading="lazy"><figcaption>After</figcaption></figure></div><span class="note">${esc(pr.n)}</span></div>`).join("")}</div>
+      ${x.review ? `<div class="rev"><div class="hd">${starsH(x.review.r)}<span class="chip grey">Verified ${p.word}</span></div><p>"${esc(x.review.c)}"</p><span class="note">${esc(x.client.split(" ")[0])} ${esc((x.client.split(" ")[1] || "")[0] || "")}. · paid through Ubuntu Pay</span>${x.review.reply ? `<div class="reply"><b>${esc(p.user)} replied:</b> ${esc(x.review.reply)}</div>` : ""}</div>`
+        : `<p class="note">${x.done ? "No review yet." : `The review appears here when the ${p.word} is finished.`}</p>`}
+    </article>`).join("")}</div>
+  </main>`;
+}
+
+/* ============================ SIGN UP ============================ */
+function join() {
+  const J = S.join, steps = ["What you do", "Firm or individual", "Type of work", "Your details"];
+  const roleIc = { builder: I.house.replace('viewBox', 'width="34" height="34" viewBox'), trade: I.bolt.replace('width="20" height="20"', 'width="30" height="30"'), architect: I.receipt.replace('width="20" height="20"', 'width="30" height="30"') };
+  let body = "";
+  if (J.step === 1) body = `<h2 class="jq">What do you do?</h2>
+    <div class="opts">${Object.keys(ROLES).map(k => `<button class="opt ${J.role === k ? "on" : ""}" data-jrole="${k}"><span class="oi">${roleIc[k]}</span><span><b>${ROLES[k].t}</b><span>${ROLES[k].d}</span></span></button>`).join("")}</div>`;
+  if (J.step === 2) body = `<h2 class="jq">Do you work as a firm, or on your own?</h2>
+    <div class="opts">
+      <button class="opt ${J.type === "firm" ? "on" : ""}" data-jtype="firm"><span class="oi">${I.bank.replace('width="24" height="24"', 'width="30" height="30"')}</span><span><b>A firm</b><span>A registered company or practice, usually with a team</span></span></button>
+      <button class="opt ${J.type === "solo" ? "on" : ""}" data-jtype="solo"><span class="oi">${I.id.replace('width="22" height="22"', 'width="30" height="30"')}</span><span><b>On my own</b><span>Sole trader or independent ${J.role === "architect" ? "designer" : J.role === "trade" ? "tradesperson" : "builder"}</span></span></button>
+    </div><button class="back" data-jstep="1">← Back</button>`;
+  if (J.step === 3) body = `<h2 class="jq">What kind of work do you do?</h2><p class="note" style="font-size:14px;margin:-6px 0 0">Pick all that apply. We use this to suggest stages and to show clients what you do.</p>
+    <div class="wchips">${ROLES[J.role].work.map(w => `<button class="wchip ${J.work.includes(w) ? "on" : ""}" data-jwork="${esc(w)}" aria-pressed="${J.work.includes(w)}">${J.work.includes(w) ? "✓ " : ""}${esc(w)}</button>`).join("")}</div>
+    <label class="f">Where do you work?<input id="jarea" type="text" data-j="area" value="${esc(J.area)}" placeholder="Town or area"></label>
+    ${J.err ? `<p class="err">${esc(J.err)}</p>` : ""}
+    <div class="ctas"><button class="btn" data-jstep="2">Back</button><button class="btn p" data-jnext="4">Next</button></div>`;
+  if (J.step === 4) body = `<h2 class="jq">Your details</h2>
+    <div class="row2"><label class="f">Your name<input id="jname" type="text" data-j="name" value="${esc(J.name)}" autocomplete="name"></label>
+      <label class="f">mobile number<input id="jphone" type="tel" data-j="phone" value="${esc(J.phone)}" placeholder="(617) 555-0100" autocomplete="tel"></label></div>
+    <label class="f">${J.type === "firm" ? "Firm name" : "Trading name"} <small>${J.type === "firm" ? "as clients know you" : "optional"}</small><input id="jbiz" type="text" data-j="biz" value="${esc(J.biz)}"></label>
+    <p class="note" style="font-size:13px;margin:0">We'll send a code to this number to confirm it. Before your first agreement goes out, we'll also check your ID and bank account. It takes about 2 minutes.</p>
+    ${J.err ? `<p class="err">${esc(J.err)}</p>` : ""}
+    <div class="ctas"><button class="btn" data-jstep="3">Back</button><button class="btn p" data-jcreate>Create my account</button></div>`;
+  const sum = [J.role && ROLES[J.role].t, J.type && (J.type === "firm" ? "Firm" : "On my own"), J.work.length && J.work.join(", "), J.step === 4 && J.area].filter(Boolean);
+  return `${nav()}<main class="in app ${S.busy ? "busy" : ""}">
+    <div class="hello"><h1>Join Ubuntu Pay</h1><button class="back" data-go="site">Cancel</button></div>
+    <ol class="stepper">${steps.map((s, i) => `<li class="${i + 1 === J.step ? "on" : i + 1 < J.step ? "done" : ""}">${s}</li>`).join("")}</ol>
+    <div class="wiz"><div class="card" style="gap:16px">${S.busy ? `<p class="note">Creating your account…</p>` : ""}${body}</div>
+      <div class="card sumcard"><span class="lbl" style="font-weight:700">For construction and design</span>
+        <p class="note" style="font-size:14px;margin:0">Ubuntu Pay is built for builders, trades, architects and designers: people who are paid in stages for work on buildings.</p>
+        ${sum.length ? `<div class="facts" style="display:flex;flex-direction:column;gap:6px;font-size:14px;border-top:1px solid var(--line);padding-top:12px">${sum.map(x => `<div>✓ ${esc(x)}</div>`).join("")}</div>` : ""}
+        <p class="note">Four quick questions. No documents needed to sign up.</p></div>
+    </div></main>`;
+}
+
+/* ============================ RENDER + EVENTS ============================ */
+const VIEWS = { site, home, "new-job": newJob, job: jobView, profile, join };
+function render() {
+  if (S.view === "new-job" && !S.draft) S.draft = freshDraft();
+  if (S.view === "join" && !S.join) S.join = freshJoin();
+  document.getElementById("root").innerHTML = (VIEWS[S.view] || site)();
+}
+function go(v) {
+  if (v === "new-job" && (S.view !== "new-job" || !S.draft || S.draft.step === 3 && S.draft.job)) S.draft = freshDraft();
+  S.view = v; S.submitOpen = null;
+  try { if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v); } catch (_) { }
+  render(); window.scrollTo({ top: 0 });
+}
+window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (VIEWS[v] && v !== S.view) { S.view = v === "job" && !S.jobId ? "home" : v; render(); } });
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button,[data-go]"); if (!el || el.disabled) return;
+  const ds = el.dataset, d = S.draft;
+  if (ds.go) return go(ds.go);
+  if (ds.scroll) { document.getElementById(ds.scroll)?.scrollIntoView({ behavior: "smooth" }); return; }
+  if (ds.who) { S.who = ds.who; const k = EX.findIndex(e => e.role === S.who); S.calc.ex = k; S.calc.price = EX[k].price; S.calc.mine = false; S.calc.pausedUntil = Date.now() + 8000; S.draft = null; render(); return; }
+  if (ds.hsel) { S.hsel = ds.hsel === "all" ? "all" : +ds.hsel; render(); return; }
+  if (ds.cplan) { S.calc.plan = ds.cplan; S.calc.pausedUntil = Date.now() + 12000; render(); return; }
+  if (ds.open) { S.jobId = +ds.open; S.view = "job"; S.submitOpen = null; try { history.replaceState(null, "", "#job"); } catch (_) { } render(); window.scrollTo({ top: 0 }); return; }
+  if (ds.again) { S.draft = freshDraft(ds.again); const j = D().jobs.find(x => x.client === ds.again); S.view = "new-job"; render(); return; }
+  if (ds.share !== undefined) return go("profile");
+  if (ds.copyprof !== undefined) { api.profileLink().then(l => { try { navigator.clipboard.writeText(l).then(() => toast("Profile link copied"), () => toast(l)); } catch (_) { toast(l); } }); return; }
+  if (ds.bank !== undefined) { toast("Payouts go to Checking •••• 4521, the same day a client approves."); return; }
+  if (ds.askany !== undefined) { const j = D().jobs.find(x => x.signed && fundTargets(x).length && curI(x) >= 0 && x.stages[curI(x)].s === "unfunded"); if (j) { S.jobId = j.id; S.view = "job"; render(); } else toast("No client needs to pay right now."); return; }
+  const J = id => D().jobs.find(x => x.id === +id);
+  if (ds.remind) { const j = J(ds.remind); run(async () => { await api.remind(j); toast(`Reminder sent to ${first(j.client)} by text`); }); return; }
+  if (ds.ask) { const j = J(ds.ask); run(async () => { await api.requestFunding(j); addAct(`Payment request sent to ${j.client}`); toast(`Payment request sent to ${first(j.client)}`); }); return; }
+  if (ds.fund) { const j = J(ds.fund); run(async () => { await api.demoClientFunds(j); const tg = fundTargets(j), amt = tg.reduce((a, k) => a + j.stages[k].a, 0); tg.forEach(k => j.stages[k].s = "funded"); addAct(`${j.client} paid ${R(amt)} into escrow`, amt, "held"); toast(`${first(j.client)} paid ${R(amt)}. It's held safely; you can start.`); }); return; }
+  if (ds.signfund) { const j = J(ds.signfund); run(async () => { await api.demoClientSignsAndFunds(j); j.signed = true; const tg = fundTargets(j), amt = tg.reduce((a, k) => a + j.stages[k].a, 0); tg.forEach(k => j.stages[k].s = "funded"); addAct(`${j.client} signed and paid ${R(amt)}`, amt, "held"); toast(`${first(j.client)} signed and paid ${R(amt)}. You can start.`); }); return; }
+  if (ds.opensub) { S.submitOpen = +ds.opensub; render(); return; }
+  if (ds.submit) { const j = J(S.jobId), k = +ds.submit, files = document.getElementById("photos")?.files; run(async () => { await api.submitStage(j, k, files); j.stages[k].s = "review"; S.submitOpen = null; addAct(`You marked ${j.stages[k].n} done`); toast(`Sent. ${first(j.client)} has 48 hours to check ${j.stages[k].n.toLowerCase()}.`); }); return; }
+  if (ds.approve) { const j = J(S.jobId), k = +ds.approve; run(async () => { await api.demoClientApproves(j, k); j.stages[k].s = "paid"; addAct(`${j.client} approved ${j.stages[k].n}`, j.stages[k].a, "plus"); toast(`${R(j.stages[k].a * (1 - FEE))} is on its way to Checking •••• 4521`); }); return; }
+  // sign up
+  const JN = S.join;
+  if (ds.jrole) { JN.role = ds.jrole; JN.work = []; JN.step = 2; render(); return; }
+  if (ds.jtype) { JN.type = ds.jtype; JN.step = 3; render(); return; }
+  if (ds.jwork) { const w = ds.jwork; JN.work = JN.work.includes(w) ? JN.work.filter(x => x !== w) : JN.work.concat(w); JN.err = ""; render(); return; }
+  if (ds.jstep) { JN.step = +ds.jstep; JN.err = ""; render(); return; }
+  if (ds.jnext) { if (!JN.work.length) { JN.err = "Pick at least one type of work."; render(); return; } JN.err = ""; JN.step = 4; render(); return; }
+  if (ds.jcreate !== undefined) {
+    JN.err = !JN.name.trim() ? "Add your name." : JN.phone.replace(/\D/g, "").length < 9 ? "Add a mobile number we can send a code to." : JN.type === "firm" && !JN.biz.trim() ? "Add your firm's name." : "";
+    if (JN.err) { render(); return; }
+    run(async () => {
+      const a = await api.createAccount({ role: JN.role, type: JN.type, work: JN.work, area: JN.area.trim() || "Boston", name: JN.name.trim(), biz: JN.biz.trim(), phone: JN.phone.trim() });
+      S.acct = a; const base = P[a.role];
+      P.me = { ...base, label: "My account", short: "Me", user: first(a.name), biz: a.biz || a.name, init: ini(a.biz || a.name), slug: a.slug };
+      S.data.me = { jobs: [], activity: [["Just now", "You joined Ubuntu Pay", 0, ""]] }; PAST.me = []; KIND.me = KIND[a.role];
+      S.who = "me"; S.join = null; S.draft = null; S.view = "home"; try { history.replaceState(null, "", "#home"); } catch (_) { }
+      toast(`Welcome, ${first(a.name)}. Your account is ready.`);
+    }); return;
+  }
+  if (ds.verify !== undefined) { run(async () => { await api.verifyIdentity(); S.acct.id = true; toast("ID checked"); }); return; }
+  if (ds.addbank !== undefined) { run(async () => { await api.addBank(); S.acct.bank = true; toast("Bank account verified. Payouts will go here."); }); return; }
+  if (ds.addpast !== undefined) { if (S.acct && S.who === "me") S.acct.past = true; toast('In the real app you upload before and after photos of past work. They show as "added by you" until a client confirms.'); render(); return; }
+  // stage photos: before to start, after to finish
+  if (ds.sample) { const j = J(S.jobId), s = j.stages[+ds.k]; s.ph = s.ph || {}; s.ph[ds.sample] = "s"; render(); return; }
+  if (ds.retake) { const j = J(S.jobId), s = j.stages[+ds.k]; delete s.ph[ds.retake]; render(); return; }
+  if (ds.start) { const j = J(S.jobId), k = +ds.start, s = j.stages[k]; if (!s.ph || !s.ph.b) return;
+    run(async () => { await api.startStage(j, k, s.ph.b); s.s = "started"; addAct(`You started ${s.n} for ${j.client}`); toast(`Before photo saved. ${s.n} has started.`); }); return; }
+  if (ds.complete) { const j = J(S.jobId), k = +ds.complete, s = j.stages[k]; if (!s.ph || !s.ph.a) return;
+    run(async () => { await api.sendForApproval(j, k, s.ph.a); s.s = "review"; addAct(`You sent ${s.n} to ${j.client} for approval`); toast(`Sent to ${first(j.client)} by text and email, with your before and after photos.`); }); return; }
+  if (ds.rstar) { S.rv.r = +ds.rstar; render(); return; }
+  if (ds.postrev !== undefined) { const j = J(S.jobId); if (!S.rv.r) return;
+    run(async () => { const rv = { r: S.rv.r, c: S.rv.c.trim() || "No comment left.", ok: S.rv.ok, reply: "" }; await api.postReview(j, rv); j.review = rv; S.rv = { r: 0, c: "", ok: true };
+      addAct(`${j.client} left a ${rv.r}-star review`); toast(rv.ok ? "Review posted. It's on your profile under this job's photos." : "Review posted. The photos stay private."); }); return; }
+  // new job wizard
+  if (ds.mode) { d.mode = ds.mode; render(); return; }
+  if (ds.mk !== undefined) {
+    d.err = !d.client.trim() ? "Add your client's name." : !d.phone.trim() ? "Add your client's mobile number so we can send the link." : !d.brief.trim() ? "Describe the work first." : !(d.price > 0) ? "Add the total price." : "";
+    if (d.err) { render(); return; }
+    run(async () => { d.stages = await api.makeStages(d.brief, S.who, d.price); d.step = 2; }); return;
+  }
+  if (ds.addstage !== undefined) { d.stages.push({ n: "New stage", a: 0, s: "unfunded" }); render(); return; }
+  if (ds.rm) { if (d.stages.length > 1) d.stages.splice(+ds.rm, 1); render(); return; }
+  if (ds.plan) { d.plan = ds.plan; render(); return; }
+  if (ds.step) { const n = +ds.step; if (n === 3 && d.stages.some(s => !(s.a > 0) || !s.n.trim())) { d.err = "Every stage needs a name and an amount."; render(); return; } d.err = ""; d.step = n; render(); return; }
+  if (ds.send !== undefined) {
+    run(async () => {
+      const job = await api.createJob({ client: d.client.trim(), title: d.title.trim() || PP().job, place: "", plan: d.plan, kind: KIND[S.who] || "bath", signed: false, stages: d.stages.map(s => ({ ...s, s: "unfunded" })), isNew: true });
+      await api.sendLink(job); D().jobs.unshift(job); S.newId = job.id; d.job = job;
+      addAct(`Agreement sent to ${job.client}`); toast(`Sent to ${first(job.client)} by text. We'll tell you when they sign.`);
+      S.view = "home"; S.draft = null; try { history.replaceState(null, "", "#home"); } catch (_) { }
+    }); return;
+  }
+});
+document.addEventListener("input", e => {
+  const t = e.target, d = S.draft;
+  if (t.id === "cprice") { S.calc.pausedUntil = Date.now() + 15000; S.calc.mine = true; const pre = document.getElementById("cexpre"); if (pre) pre.textContent = "Your price for"; return updateCalc(); }
+  if (t.id === "rvtext") { S.rv.c = t.value; return; }
+  if (t.dataset.j && S.join) { S.join[t.dataset.j] = t.value; return; }
+  if (t.dataset.d) { d[t.dataset.d] = t.dataset.d === "price" ? Math.max(0, parseFloat(t.value) || 0) : t.value; updateSum(); }
+  if (t.dataset.sn) d.stages[+t.dataset.sn].n = t.value;
+  if (t.dataset.sa) { d.stages[+t.dataset.sa].a = Math.max(0, parseFloat(t.value) || 0); updateSum(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "who") { S.who = t.value; S.calc.price = P[S.who].price; S.draft = null; if (S.view === "job") S.view = "home"; render(); }
+  if (t.id === "rvok") { S.rv.ok = t.checked; return; }
+  if (t.dataset.photo && t.files[0]) { const j = D().jobs.find(x => x.id === S.jobId), s = j.stages[+t.dataset.k], which = t.dataset.photo;
+    run(async () => { const url = await api.uploadPhoto(t.files[0]); s.ph = s.ph || {}; s.ph[which] = url; }); return; }
+  if (t.id === "dfile" && t.files[0]) { const d = S.draft; run(async () => { d.brief = d.mode === "voice" ? await api.transcribe(t.files[0]) : await api.extract(t.files[0]); d.mode = "text"; toast(d.brief ? "Done. Check the description below." : ""); }); }
+});
+
+/* calculator rotation: every few seconds the example changes (builder, trade, architect...).
+   The project name is typed out and the numbers count to the new price.
+   Typing a price, choosing a payment option or focusing the box pauses it; it resumes after a while. */
+(() => {
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const fmt = v => v.toLocaleString("en-US");
+  let typing = null, anim = null;
+  function typeTo(el, text) {
+    clearInterval(typing);
+    if (reduce) { el.textContent = text; return; }
+    let cur = el.textContent, phase = "erase";
+    typing = setInterval(() => {
+      if (phase === "erase") { cur = cur.slice(0, -2); el.textContent = cur || " "; if (!cur) phase = "type"; }
+      else { cur = text.slice(0, cur.length + 1); el.textContent = cur; if (cur === text) clearInterval(typing); }
+    }, 45);
+  }
+  function animPrice(to) {
+    cancelAnimationFrame(anim);
+    const from = S.calc.price, t0 = performance.now(), dur = reduce ? 0 : 1200;
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      const v = k < 1 ? Math.round((from + (to - from) * e) / 100) * 100 : to;
+      S.calc.price = v;
+      const inp = document.getElementById("cprice"), rows = document.getElementById("calcRows");
+      if (inp && document.activeElement !== inp) inp.value = fmt(v);
+      if (rows) rows.innerHTML = calcRows(v, S.calc.plan);
+      const cp = document.getElementById("cmpP"), cm = document.getElementById("cmp");
+      if (k === 1 && cp && cm) { cp.textContent = R(v); cm.innerHTML = cmpRows(v); }
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  setInterval(() => {
+    if (S.view !== "site" || document.hidden || Date.now() < S.calc.pausedUntil) return;
+    const inp = document.getElementById("cprice"); if (!inp || document.activeElement === inp) return;
+    S.calc.ex = (S.calc.ex + 1) % EX.length; S.calc.mine = false;
+    const ex = EX[S.calc.ex];
+    const pre = document.getElementById("cexpre"), r = document.getElementById("cexrole"), j = document.getElementById("cexjob");
+    if (pre) pre.textContent = "Example";
+    if (r) r.textContent = ROLES[ex.role].t;
+    if (j) typeTo(j, ex.job);
+    animPrice(ex.price);
+  }, 8000);
+  document.addEventListener("focusin", e => { if (e.target.id === "cprice") S.calc.pausedUntil = Date.now() + 15000; });
+})();
+
+
+/* ============================ TESTER FEEDBACK ============================
+   Saved to this artifact's database at feedback/<tester id>. Only the owner (and editors)
+   can read everyone's answers; each tester can read and write only their own. */
+(() => {
+  const PRODUCT = "Ubuntu Pay";
+  const F = { open: false, role: "", use: "", fee: "", useful: "", missing: "", busy: false, msg: "", warn: false, sent: 0 };
+  let db = null, uid = null, readyP = null;
+  const ready = () => readyP || (readyP = (async () => {
+    try {
+      if (!window.claude || !window.claude.use) return;
+      const [u, d] = await Promise.all([window.claude.use("user"), window.claude.use("db")]);
+      db = d; uid = u ? await u.id() : null;
+    } catch (_) { }
+  })());
+  setTimeout(ready, 0);
+  const wrap = document.createElement("div"); document.body.appendChild(wrap);
+  const chips = (key, opts) => `<div class="fbchips" role="group">${opts.map(o => `<button type="button" data-fb="${key}" data-v="${o}" class="${F[key] === o ? "on" : ""}" aria-pressed="${F[key] === o}">${o}</button>`).join("")}</div>`;
+  function draw() {
+    wrap.innerHTML = `<button class="fbbtn" type="button" data-fbtoggle aria-expanded="${F.open}">${F.open ? "Close" : "Give feedback"}</button>
+    ${F.open ? `<div class="fbpanel" role="dialog" aria-label="Feedback on ${PRODUCT}"><button class="fbx" type="button" data-fbtoggle aria-label="Close">×</button>
+      <h3>What do you think of ${PRODUCT}?</h3>
+      <p style="margin:-8px 0 0;font-size:13px;color:var(--muted)">Two minutes. Your answers are for the ${PRODUCT} team. Press the copy button and send them to whoever shared this link.</p>
+      <div class="q">I am a…${chips("role", ["Builder", "Trade", "Architect or designer", "Homeowner or client", "Other"])}</div>
+      <div class="q">Would you use this on your next job?${chips("use", ["Yes", "Maybe", "No"])}</div>
+      <div class="q">What fee would feel fair?<small>Per payout, paid by the builder</small>${chips("fee", ["1%", "2%", "3%", "Flat fee per job", "Client should pay"])}</div>
+      <label class="q">What's most useful?<textarea id="fbuseful" placeholder="For example: knowing the money is there before I start">${esc(F.useful)}</textarea></label>
+      <label class="q">What's confusing, missing or wrong?<textarea id="fbmissing" placeholder="Anything at all. Screens, words, prices, how it would work on a real job">${esc(F.missing)}</textarea></label>
+      ${F.msg ? `<div class="fbmsg ${F.warn ? "warn" : ""}">${esc(F.msg)}</div>` : ""}
+      ${F.copy ? `<button class="btn full" type="button" data-fbcopy>${F.copied ? "Copied. Paste it into WhatsApp, text or email" : "Copy my feedback"}</button>` : ""}
+      <button class="btn p full" type="button" data-fbsend ${F.busy ? "disabled" : ""}>${F.busy ? "Sending…" : F.sent ? "Send more feedback" : "Send feedback"}</button>
+    </div>` : ""}`;
+  }
+  wrap.addEventListener("click", async e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-fbtoggle")) { F.open = !F.open; F.msg = ""; draw(); return; }
+    if (b.dataset.fb) { F[b.dataset.fb] = F[b.dataset.fb] === b.dataset.v ? "" : b.dataset.v; draw(); return; }
+    if (b.hasAttribute("data-fbcopy")) {
+      const txt = [PRODUCT + " feedback", "I am a: " + (F.role || "-"), "Would use it: " + (F.use || "-"), "Fair fee: " + (F.fee || "-"), "Most useful: " + (F.useful.trim() || "-"), "Confusing or missing: " + (F.missing.trim() || "-")].join("\n");
+      try { await navigator.clipboard.writeText(txt); F.copied = true; } catch (_) { F.msg = txt; F.warn = true; }
+      draw(); return;
+    }
+    if (b.hasAttribute("data-fbsend")) {
+      if (!F.role && !F.use && !F.useful.trim() && !F.missing.trim()) { F.msg = "Pick an answer or write a comment first."; F.warn = true; draw(); return; }
+      F.busy = true; F.msg = ""; draw();
+      await ready();
+      const entry = { product: PRODUCT, role: F.role, wouldUse: F.use, fairFee: F.fee, useful: F.useful.trim().slice(0, 2000), missing: F.missing.trim().slice(0, 2000),
+        screen: (typeof S !== "undefined" && S.view) || "", example: (typeof S !== "undefined" && S.who) || "", at: new Date().toISOString() };
+      try {
+        if (!db || !uid) throw { code: "no_db" };
+        const ref = db.doc("feedback/" + uid), snap = await ref.get();
+        const entries = (snap.exists && Array.isArray(snap.data().entries)) ? snap.data().entries.slice(-19) : [];
+        entries.push(entry);
+        await ref.set({ entries, updatedAt: entry.at });
+        F.sent++; F.copy = false; F.useful = ""; F.missing = ""; F.msg = "Thank you. Your feedback was sent."; F.warn = false;
+      } catch (err) {
+        F.warn = true;
+        const denied = err && (err.code === "no_db" || err.code === "invalid_argument" || err.code === "not_granted");
+        F.copy = denied;
+        F.msg = denied ? "Copy your answers and send them to the person who shared this link, by WhatsApp, text or email."
+          : "That didn't send. Your answers are still here, so please try again in a moment.";
+      }
+      F.busy = false; draw();
+    }
+  });
+  wrap.addEventListener("input", e => { if (e.target.id === "fbuseful") F.useful = e.target.value; if (e.target.id === "fbmissing") F.missing = e.target.value; });
+  draw();
+})();
+
+/* boot: honour a hash like #home */
+(() => { const v = location.hash.slice(1); if (VIEWS[v] && v !== "job") S.view = v; render(); })();
+</script>
+</body></html>
