@@ -88,6 +88,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cbefore{display:flex;gap:12px;align-items:center;background:var(--green-soft);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:14px}
 .cbefore .ic{width:36px;height:36px;border-radius:50%;background:var(--surface);display:grid;place-items:center;flex:none;color:var(--green)}
 .advice{background:var(--amber-soft);border:1px solid var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.seg button small{display:block;font-size:11px;font-weight:600;opacity:.7}
+.cstages .ct b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-width:720px){
+  .cstages .wq{display:none}
+  .cstages li{padding:7px 0}
+  .calc{padding:16px;gap:12px;border-radius:22px}
+  .pricebox span{font-size:30px}.pricebox input[type=text]{font-size:36px}
+  .lede{font-size:17px}
+  .hero{padding-block:28px 40px}
+  .sec{padding-block:44px}
+  .sec .sub{font-size:16px;margin-bottom:20px}
+  .bar .t span{display:none}
+  .clabel{min-height:0}
+}
 .cstages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .cstages li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .cstages li:first-child{border-top:0}
@@ -437,6 +451,7 @@ textarea{min-height:110px;resize:vertical}
 .pairs{display:flex;flex-direction:column;gap:12px}
 .pair{display:flex;flex-direction:column;gap:4px}
 .pj .ba{max-width:none}
+.rvchecks{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
 .rev{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .rev p{margin:0}
 .reply{font-size:13px;background:var(--sunk);border-radius:10px;padding:8px 10px}
@@ -475,7 +490,8 @@ const api = {
   // Complete a stage with its after photo and ask the client to approve. Real: POST /jobs/:id/stages/:n/complete,
   // then a text message template "check the work" and an email, both with the before/after photos and the approve link.
   async sendForApproval(job, i, afterUrl) { await wait(); return { status: "review" }; },
-  // A client's review, only allowed from the client who paid for the job. Real: POST /jobs/:id/review.
+  // A client's review, only allowed from the client who paid for the job. It is held as 'pending' until checked
+  // against the agreement and stage photos (same check for good and bad reviews). Real: POST /jobs/:id/review.
   async postReview(job, review) { await wait(); return { ok: true }; },
   // Ask the client to fund the next stage(s). Real: escrow partner creates a payment request (ACH / card).
   async requestFunding(job) { await wait(); return { sent: true }; },
@@ -606,7 +622,7 @@ const PAST = {
   builder: [
     { client: "Lauren Mitchell", title: "Bathroom remodel", place: "Quincy", date: "Aug 2026", kind: "bath", stages: ["Demo", "Waterproofing", "Tile", "Fixtures and handover"],
       review: { r: 5, c: "Clear price from day one, and a photo at every step meant I always knew where things stood. Approving each stage by text took seconds.", reply: "Thanks Lauren, it was a pleasure." } },
-    { client: "Carlos Rivera", title: "Kitchen remodel", place: "Somerville", date: "Jun 2026", kind: "kitchen", stages: ["Demo", "Cabinets", "Countertops and finish"],
+    { client: "Carlos Rivera", title: "Kitchen remodel", place: "Somerville", date: "Jun 2026", kind: "kitchen", stages: ["Demo", "Cabinets", "Countertops and finish"], late: 1,
       review: { r: 4, c: "Great quality. The countertops came a week late, but Mike told us right away and kept sending photos.", reply: "Thanks Carlos. The fabricator was backed up; we've added a second one." } }
   ],
   trade: [
@@ -618,7 +634,7 @@ const PAST = {
   architect: [
     { client: "Nicole Adams", title: "Basement conversion plans", place: "Arlington", date: "Oct 2026", kind: "plan", stages: ["Existing conditions", "Design", "Permit approval"],
       review: { r: 5, c: "Grace showed us the space next to each new drawing, and we approved every stage by text. The permit was approved first time.", reply: "" } },
-    { client: "Tom Sullivan", title: "Kitchen and deck design", place: "Milton", date: "Aug 2026", kind: "plan", stages: ["Concept", "Final drawings"],
+    { client: "Tom Sullivan", title: "Kitchen and deck design", place: "Milton", date: "Aug 2026", kind: "plan", stages: ["Concept", "Final drawings"], late: 1,
       review: { r: 4, c: "Good design and clear drawings. The final set took a week longer than planned, but she kept us posted.", reply: "Thanks Tom. The structural engineer's review took longer than expected." } }
   ]
 };
@@ -691,7 +707,7 @@ const S = {
   view: "site", who: "builder", jobId: null, newId: null, busy: false,
   calc: { price: 28000, plan: "fifty", ex: 0, pausedUntil: 0, mine: false },
   data: JSON.parse(JSON.stringify(seed)),
-  draft: null, submitOpen: null, rv: { r: 0, c: "", ok: true },
+  draft: null, submitOpen: null, rv: { r: 0, c: "", ok: true, ag: "", ot: "" }, rvReply: "",
   acct: null, join: null, hsel: "all"
 };
 const freshJoin = () => ({ step: 1, role: null, type: null, work: [], area: "Boston", name: "", biz: "", phone: "", reg: "", err: "" });
@@ -724,17 +740,25 @@ function status(j) {
 /* profile: finished past work + approved stages of current jobs, each with before/after photos and the client's review */
 function profileData() {
   const w = S.who, items = [];
-  PAST[w].forEach((p, n) => items.push({ client: p.client, title: p.title, place: p.place, date: p.date, done: true, review: p.review,
+  PAST[w].forEach((p, n) => items.push({ client: p.client, title: p.title, place: p.place, date: p.date, done: true, late: p.late || 0,
+    review: p.review ? { ag: "yes", ot: p.late ? "late" : "yes", ...p.review } : null,
     pairs: p.stages.map((st, i) => ({ n: st, b: sp(p.kind, false, n * 10 + i), a: sp(p.kind, true, n * 10 + i) })) }));
   D().jobs.forEach(j => {
     const ok = j.stages.filter(s => s.s === "paid" && s.ph && s.ph.b && s.ph.a);
     if (!ok.length || (j.review && j.review.ok === false)) return;
-    items.unshift({ client: j.client, title: j.title, place: j.place, date: curI(j) < 0 ? "Dec 2026" : "In progress", done: curI(j) < 0, review: j.review,
+    const pub = j.review && j.review.status === "published";
+    items.unshift({ client: j.client, title: j.title, place: j.place, date: curI(j) < 0 ? "Dec 2026" : "In progress", done: curI(j) < 0, late: pub && j.review.ot !== "yes" ? 1 : 0,
+      review: pub ? j.review : null, pending: !!(j.review && !pub),
       pairs: ok.map((s, i) => ({ n: s.n, b: phUrl(j.kind, s.ph.b, false, j.id * 10 + i), a: phUrl(j.kind, s.ph.a, true, j.id * 10 + i) })) });
   });
   const revs = items.filter(x => x.review).map(x => x.review);
-  return { items, revs, avg: revs.length ? revs.reduce((a, r) => a + r.r, 0) / revs.length : 0, photos: items.reduce((a, x) => a + x.pairs.length * 2, 0), jobs: items.filter(x => x.done).length };
+  const stg = items.reduce((a, x) => a + x.pairs.length, 0), late = items.reduce((a, x) => a + (x.late || 0), 0);
+  return { items, revs, avg: revs.length ? revs.reduce((a, r) => a + r.r, 0) / revs.length : 0, photos: stg * 2, jobs: items.filter(x => x.done).length,
+    stages: stg, onTime: stg ? Math.round((stg - late) / stg * 100) : 0, firstTime: stg ? 100 : 0 };
 }
+const AG = { yes: "Done as agreed", mostly: "Mostly as agreed", no: "Not as agreed" };
+const OT = { yes: "On time", late: "A little late", very: "Very late" };
+const ansH = r => r && r.ag ? `<span class="chip ${r.ag === "yes" ? "green" : "amber"}">${r.ag === "yes" ? "\u2713 " : ""}${AG[r.ag]}</span><span class="chip ${r.ot === "yes" ? "green" : "amber"}">${r.ot === "yes" ? "\u2713 " : ""}${OT[r.ot]}</span>` : "";
 const starsH = (n) => `<span class="stars" aria-label="${n.toFixed(1)} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? "on" : ""}">★</i>`).join("")}</span>`;
 function profileCard(compact) {
   const pd = profileData(), thumbs = pd.items.flatMap(x => x.pairs.map(p => p.a)).slice(0, 3);
@@ -800,12 +824,12 @@ function site() {
     <div class="pills" role="tablist" aria-label="I am">${Object.keys(P).filter(k => k !== "me").map(k => `<button role="tab" aria-selected="${k === S.who}" class="${k === S.who ? "on" : ""}" data-who="${k}">${P[k].label}</button>`).join("")}</div>
     <div class="herogrid">
       <div><h1 class="mega">Get paid for every stage of the ${p.word}.</h1>
-        <p class="lede">The first 25% goes to you at signing, to start the ${p.word}: materials, transport and getting your team on site. After that, your client pays each part into escrow, and the milestone only begins once the money is there. It's paid to you the day your client approves it. No chasing, and no guessing whether they can pay.</p>
+        <p class="lede">Get 25% at signing to start. The rest waits in escrow and lands in your bank the day your client approves.</p>
         <div class="ctas"><button class="btn p" data-go="join">Sign up free</button><button class="btn" data-go="home">See an example account</button></div></div>
       <div class="calc" id="price">
         <div class="lbl clabel" aria-live="polite"><span id="cexpre">${S.calc.mine ? "Your price for" : "Example"}</span> <span class="crole" id="cexrole">${ROLES[EX[S.calc.ex].role].t}</span><b id="cexjob">${esc(EX[S.calc.ex].job)}</b><span class="hint">Type your own price to try it</span></div>
         <div class="pricebox"><span>$</span><input id="cprice" type="text" inputmode="numeric" aria-label="${p.word} price in dollars" value="${price.toLocaleString("en-US")}"></div>
-        <div class="seg" role="group" aria-label="How your client pays">${Object.keys(PLANS).map(k => `<button class="${S.calc.plan === k ? "on" : ""}" data-cplan="${k}">${PLANS[k][0]} · ${pctF(k)} fee</button>`).join("")}</div>
+        <div class="seg" role="group" aria-label="How your client pays">${Object.keys(PLANS).map(k => `<button class="${S.calc.plan === k ? "on" : ""}" data-cplan="${k}">${k === "fifty" ? "50% up front" : "25% at a time"}<small>${pctF(k)} fee</small></button>`).join("")}</div>
         <div id="calcRows">${calcRows(price, S.calc.plan)}</div>
         <button class="btn p full" data-go="join">Sign up free and try it on a real ${p.word}</button>
       </div>
@@ -813,51 +837,51 @@ function site() {
   </div></section>
   <section class="sec"><div class="in">
     <h2>Know you'll be paid before you start</h2>
-    <p class="sub">On a <span class="num" id="cmpP">${R(price)}</span> ${p.word}, here's how much of your money is already secured before you begin the work, three ways.</p>
+    <p class="sub">On a <span class="num" id="cmpP">${R(price)}</span> ${p.word}, here's what's secured before you begin.</p>
     <div class="cmp" id="cmp">${cmpRows(price)}</div>
   </div></section>
   <section class="sec contract" style="padding-top:0"><div class="in">
     <div class="ctgrid">
       <div><span class="eyebrow">The new contract</span><h2>A contract with the money already in it</h2>
-        <p class="sub" style="margin-bottom:18px">A normal contract is a promise to pay. With Ubuntu Pay, your client signs and pays into escrow, so every stage in the agreement is backed by real money. The agreement does the enforcing, not you.</p>
+        <p class="sub" style="margin-bottom:18px">Your client signs and pays into escrow, so every stage is backed by real money. The agreement does the chasing.</p>
         <div class="ctas"><button class="btn p" data-go="join">Sign up and use our contract</button></div></div>
       <ul class="ctpoints">
-        <li><b>Use our contract and terms</b><span>A plain-language agreement for building and design work, with your stages, "done when" lines, payment rules, changes and disputes already set out. Ready the moment you set up a ${p.word}.</span></li>
-        <li><b>Or bring your own</b><span>Upload the contract you already use. We attach the stages and payment schedule, so the money still follows it.</span></li>
-        <li><b>Put it in your quotes and tenders</b><span>"Payment protected by Ubuntu Pay escrow" tells a client, or a tender panel, that the money is safe before they've met you.</span></li>
-        <li><b>Every clause has money behind it</b><span>The first 25% goes to you at signing, to start the ${p.word}. After that, nothing starts until it's funded, nothing is paid until it's approved, and every change is signed and paid for before it's built.</span></li>
+        <li><b>Use our contract</b><span>Stages, payments, changes and disputes, ready when you set up a ${p.word}.</span></li>
+        <li><b>Or bring your own</b><span>Upload yours. We attach the stages and payments.</span></li>
+        <li><b>Win more quotes</b><span>"Payment protected by Ubuntu Pay" builds trust before you've met.</span></li>
+        <li><b>Money behind every clause</b><span>Nothing starts until it's funded. Nothing is paid until it's approved.</span></li>
       </ul>
     </div>
   </div></section>
   <section class="sec" style="padding-top:0"><div class="in three">
-    <div><div class="ic">${I.lock}</div><h3>25% to start, the rest locked</h3><p>The first 25% comes to you at signing, so you can start the ${p.word}. Every part after it is paid into escrow before you begin it. If the money isn't there, you don't start.</p></div>
-    <div><div class="ic">${I.bolt}</div><h3>Paid the same day</h3><p>Your client approves with one tap. No reply in 48 hours counts as approved. The money goes straight to your bank.</p></div>
-    <div><div class="ic">${I.star}</div><h3>A profile that wins work</h3><p>Every paid ${p.word} adds photos and a verified review to your public page. Share it with your next client.</p></div>
+    <div><div class="ic">${I.lock}</div><h3>25% to start</h3><p>Cash in hand on day one. Every next part is locked before you begin.</p></div>
+    <div><div class="ic">${I.bolt}</div><h3>Paid the same day</h3><p>One tap to approve. No reply in 48 hours counts as yes.</p></div>
+    <div><div class="ic">${I.star}</div><h3>A profile that wins work</h3><p>Photos and verified reviews from every ${p.word}.</p></div>
   </div></section>
   <section class="sec" id="how" style="background:var(--surface)"><div class="in">
-    <h2>How it works</h2><p class="sub">You set up the job on Ubuntu Pay. Your client signs, pays and gets every update by text, with nothing to download.</p>
+    <h2>How it works</h2><p class="sub">You set it up on Ubuntu Pay. Your client does everything by text.</p>
     <div class="howgrid">
       <div class="phone" id="phone" aria-live="polite">${phoneScreen(S.howStep || 0)}</div>
       <ol class="howsteps">
-      <li><button data-how="0" class="${(S.howStep || 0) === 0 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 0}"><i>1</i><b>Describe the ${p.word}</b><span>On Ubuntu Pay, type it, upload a voice memo or upload a document. AI splits it into stages you can edit.</span></button></li>
-      <li><button data-how="1" class="${(S.howStep || 0) === 1 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 1}"><i>2</i><b>Set the scope, rates and contract</b><span>Still on Ubuntu Pay: check the scope, set your rates and price, and choose how your client pays. We turn it into a contract.</span></button></li>
-      <li><button data-how="2" class="${(S.howStep || 0) === 2 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 2}"><i>3</i><b>Send one link</b><span>We send the contract to your client by text. They read it, sign and pay, all from a text message. The first 25% comes straight to you to start the ${p.word}.</span></button></li>
-      <li><button data-how="3" class="${(S.howStep || 0) === 3 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 3}"><i>4</i><b>Escrow, then work</b><span>Your client pays the next part into escrow, then that milestone begins. Finish it, add photos, tap done. Your client gets a message to check it.</span></button></li>
+      <li><button data-how="0" class="${(S.howStep || 0) === 0 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 0}"><i>1</i><b>Describe the ${p.word}</b><span>Type it or upload a voice memo. AI splits it into stages.</span></button></li>
+      <li><button data-how="1" class="${(S.howStep || 0) === 1 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 1}"><i>2</i><b>Set your price</b><span>Check the stages, set your rates, pick a payment plan.</span></button></li>
+      <li><button data-how="2" class="${(S.howStep || 0) === 2 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 2}"><i>3</i><b>Send one link</b><span>Your client signs and pays, all from a text message. 25% comes straight to you.</span></button></li>
+      <li><button data-how="3" class="${(S.howStep || 0) === 3 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 3}"><i>4</i><b>Escrow, then work</b><span>The next part is paid in. Finish it, add photos, tap done.</span></button></li>
       <li><button data-how="4" class="${(S.howStep || 0) === 4 ? "on" : ""}" aria-pressed="${(S.howStep || 0) === 4}"><i>5</i><b>Approved means paid</b><span>The money for that stage goes to your bank the same day, with a lien waiver for your client.</span></button></li>
       </ol>
     </div>
-    <div class="alsoemail"><span class="ic">${I.mail}</span><span><b>Prefer email? Every message also goes by email.</b> Same link, same buttons to sign, approve and pay, so your client can use whichever they check first. Office clients and firms often prefer email.</span></div>
+    <div class="alsoemail"><span class="ic">${I.mail}</span><span><b>Prefer email? Every message also goes by email.</b> Same link, same buttons.</span></div>
   </div></section>
   <section class="sec" id="safe"><div class="in">
     <h2>Safe at every step</h2><p class="sub">For you and for your client.</p>
     <div class="safe">
-      <div><span class="ic">${I.shield}</span><span><b>Held by a licensed escrow partner</b><span>Client money sits with [licensed escrow partner] in a separate account, never with Ubuntu Pay or the provider.</span></span></div>
-      <div><span class="ic">${I.id}</span><span><b>ID and bank checked</b><span>Every provider's ID and payout account is verified before they can send an agreement.</span></span></div>
-      <div><span class="ic">${I.star}</span><span><b>Reviews from real, paid work</b><span>Only clients who paid through Ubuntu Pay can leave a review, so ratings can't be faked.</span></span></div>
-      <div><span class="ic">${I.lockdata}</span><span><b>Your data protected</b><span>Personal details are used only to run the ${p.word}, and never sold.</span></span></div>
+      <div><span class="ic">${I.shield}</span><span><b>Held by a licensed escrow partner</b><span>Client money sits with [licensed escrow partner], never with us.</span></span></div>
+      <div><span class="ic">${I.id}</span><span><b>ID and bank checked</b><span>Every provider is verified before they send an agreement.</span></span></div>
+      <div><span class="ic">${I.star}</span><span><b>Verified reviews</b><span>Only paying clients can review, and every review is checked against the work.</span></span></div>
+      <div><span class="ic">${I.lockdata}</span><span><b>Your data protected</b><span>Used only to run the ${p.word}, and never sold.</span></span></div>
     </div>
   </div></section>
-  <section class="sec" style="padding-top:0"><div class="in"><div class="endcta"><h2>Stop chasing payments</h2><p style="margin:0;max-width:46ch">Builders, trades and architects: sign up in a minute and send your first agreement today.</p><button class="btn p" data-go="join">Sign up free</button></div></div></section>
+  <section class="sec" style="padding-top:0"><div class="in"><div class="endcta"><h2>Stop chasing payments</h2><p style="margin:0;max-width:46ch">Sign up in a minute. Send your first agreement today.</p><button class="btn p" data-go="join">Sign up free</button></div></div></section>
   <footer><div class="in">Ubuntu Pay prototype · example data, no real payments · Boston, Massachusetts</div></footer>`;
 }
 /* Pricing: when the money reaches the provider on each plan, for the calculator's price.
@@ -929,7 +953,7 @@ setInterval(() => {
 function cmpRows(price) {
   const w = P[S.who].word;
   const rows = [
-    ["win", "UH", "With Ubuntu Pay", "A 25% deposit in your hands at signing, and every other part paid in before you start it", price, 100, ""],
+    ["win", "UH", "With Ubuntu Pay", "25% up front, the rest locked before each part", price, 100, ""],
     ["", "1/3", "Taking a one-third deposit", "A third is in your hands. You chase the client for the rest", price / 3, 33, `${R(price * 2 / 3)} at risk`],
     ["", "$0", "No deposit, invoice at the end", `You do the whole ${w} first. Nothing is in your hands until they pay`, 0, 3, `All ${R(price)} at risk`]
   ];
@@ -942,12 +966,10 @@ function calcRows(price, plan) {
   const items = ex.stages.map(([nm, pct]) => ({ n: nm, a: Math.round(price * pct / 10000) * 100 }));
   if (items.length) items[items.length - 1].a += price - items.reduce((a, x) => a + x.a, 0);
   const cp = clientPrice(plan, price), q = parts(scaleTo(items, cp), plan), dep = q[0].dp0, firstPay = q[0].a, w = P[S.who].word;
-  return `<ol class="cstages">${q.map((x, k) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(x.n)}</b><small>${mlabel(q, k)} · ${whenQ(plan, k)}</small></span><span class="ca"><b class="num">${R(x.a * (1 - feeOf(plan)))}</b><small>${k === 0 ? (plan === "fifty" ? "half at signing, half at 50%" : "to you at signing") : "to you on approval"}</small></span></li>`).join("")}</ol>
+  return `<ol class="cstages">${q.map((x, k) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(x.n)}</b><small>${mlabel(q, k)}<span class="wq"> · ${whenQ(plan, k)}</span></small></span><span class="ca"><b class="num">${R(x.a * (1 - feeOf(plan)))}</b><small>${k === 0 ? (plan === "fifty" ? "half at signing, half at 50%" : "to you at signing") : "to you on approval"}</small></span></li>`).join("")}</ol>
     ${plan === "phase" ? `<p class="note" style="margin:6px 0 0"><b>Phased clients:</b> ${PHASE_ADVICE}</p>` : ""}
     <div class="you"><span class="lbl">You get in total</span><b class="num">${R(cp * (1 - feeOf(plan)))}</b></div>
-    <p class="note" style="margin:6px 0 0">${plan === "fifty"
-      ? "A 1.5% fee comes off each payout, lower than on 25%-at-a-time jobs. Your client gets 0.5% off for paying 50% at signing, and the lower fee covers it, so you get the same."
-      : "A 2% fee comes off each payout. If your client pays 50% at signing instead, they get 0.5% off and your fee drops to 1.5%, so you get the same."} Your set-up payment arrives at signing, and each milestone after that the day your client approves it. Free to sign up and send.</p>`;
+    <p class="note" style="margin:6px 0 0">${plan === "fifty" ? "1.5% fee. Your client gets 0.5% off for paying 50% up front." : "2% fee. Clients who pay 50% up front get 0.5% off and your fee drops to 1.5%."} Free to sign up.</p>`;
 }
 function updateCalc() {
   const raw = (document.getElementById("cprice").value || "").replace(/[^\d]/g, "");
@@ -1138,14 +1160,25 @@ function jobView() {
     return `<div class="stage ${s.s === "paid" ? "paid" : isCur ? "cur" : ""}"><span class="n">${s.s === "paid" ? "✓" : k + 1}</span><span class="tx"><b>${esc(s.n)}</b><span>${mlabel(j.stages, k)} · ${sub}</span></span><span class="ops"><b class="num">${R(s.a)}</b>${ops}</span>${work ? `<div class="work">${work}</div>` : ""}</div>`;
   }).join("");
   const finished = j.signed && i < 0;
-  const rvCard = !finished ? "" : j.review
-    ? `<div class="card"><h2>${esc(c1)}'s review</h2><div>${starsH(j.review.r)}</div><p style="margin:0">"${esc(j.review.c)}"</p><p class="note">${j.review.ok ? "It's on your profile, under the photos from this job." : `${esc(c1)} asked to keep the photos private, so this job isn't shown on your profile.`}</p><button class="btn" data-go="profile" style="align-self:flex-start">See your profile</button></div>`
-    : `<div class="card" style="border-color:var(--green)"><h2>Job finished. ${esc(c1)} can now leave a review</h2><p class="note" style="font-size:14px">We asked ${esc(c1)} by text. The review appears on your profile under the before and after photos from this job.</p>
+  const rv = j.review, checks = `<ul class="rvchecks"><li>It comes from a real, paid job</li><li>Its claims match the agreement and the stage photos</li><li>It has no abuse or private details</li></ul>`;
+  const rvCard = !finished ? "" : rv && rv.status === "pending"
+    ? `<div class="card" style="border-color:var(--amber)"><div class="hd"><h2>${esc(c1)}'s review is being checked</h2><span class="chip amber">Pending</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${starsH(rv.r)} ${ansH(rv)}</div><p style="margin:0">"${esc(rv.c)}"</p>
+        <p class="note" style="font-size:13px">Before it goes on your profile, Ubuntu Pay checks it within 72 hours. We check good and bad reviews the same way:</p>${checks}
+        ${rv.reply ? `<div class="reply"><b>Your reply:</b> ${esc(rv.reply)}</div>` : `<label class="f">Reply to ${esc(c1)} <small>shown under the review</small><textarea id="rvreply" placeholder="Thank them, or add context">${esc(S.rvReply)}</textarea></label><button class="btn sm" data-addreply style="align-self:flex-start">Add reply</button>`}
+        <p class="note">If you think it doesn't match what happened, it goes to the dispute process instead of your profile.</p>
+        <div class="cta-row" style="margin:0"><span class="demo" style="align-self:center">Demo</span><button class="btn g sm" data-publishrev>Ubuntu Pay finishes the check</button></div></div>`
+    : rv
+    ? `<div class="card"><div class="hd"><h2>${esc(c1)}'s review</h2><span class="chip green">\u2713 Verified</span></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${starsH(rv.r)} ${ansH(rv)}</div><p style="margin:0">"${esc(rv.c)}"</p>${rv.reply ? `<div class="reply"><b>Your reply:</b> ${esc(rv.reply)}</div>` : ""}<p class="note">${rv.ok ? "Checked and published on your profile, under the photos from this job." : `${esc(c1)} asked to keep the photos private, so this job isn't shown on your profile.`}</p><button class="btn" data-go="profile" style="align-self:flex-start">See your profile</button></div>`
+    : `<div class="card" style="border-color:var(--green)"><h2>Job finished. ${esc(c1)} can now leave a review</h2><p class="note" style="font-size:14px">We asked ${esc(c1)} by text. Reviews are measured against the agreement, then checked before they're published.</p>
       <div class="bview"><span class="demo">Demo</span> <span class="mini">What ${esc(c1)} sees</span>
-        <div class="rate" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rv.r ? "on" : ""}" data-rstar="${n}" aria-label="${n} stars">★</button>`).join("")}</div>
-        <label class="f">How was working with ${esc(PP().user)}?<textarea id="rvtext" placeholder="What went well? What could be better?">${esc(S.rv.c)}</textarea></label>
+        <div class="f">Was each stage done as agreed?<div class="seg">${Object.keys(AG).map(k => `<button class="${S.rv.ag === k ? "on" : ""}" data-rvag="${k}">${{ yes: "Yes", mostly: "Mostly", no: "No" }[k]}</button>`).join("")}</div></div>
+        <div class="f">Was it on time?<div class="seg">${Object.keys(OT).map(k => `<button class="${S.rv.ot === k ? "on" : ""}" data-rvot="${k}">${OT[k]}</button>`).join("")}</div></div>
+        <div class="f">Overall<div class="rate" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= S.rv.r ? "on" : ""}" data-rstar="${n}" aria-label="${n} stars">\u2605</button>`).join("")}</div></div>
+        <label class="f">Anything to add? <small>optional</small><textarea id="rvtext" placeholder="What went well? What could be better?">${esc(S.rv.c)}</textarea></label>
         <label class="chkl"><input id="rvok" type="checkbox" ${S.rv.ok ? "checked" : ""}> ${esc(PP().user)} may show the photos of this job on their profile (no address, no people)</label>
-        <button class="btn g" data-postrev ${S.rv.r ? "" : "disabled"} style="align-self:flex-start">Post review</button></div></div>`;
+        <p class="note">Ubuntu Pay checks every review against the agreement and the stage photos before it's published, good or bad. ${esc(PP().user)} can reply.</p>
+        <button class="btn g" data-postrev ${S.rv.r && S.rv.ag && S.rv.ot ? "" : "disabled"} style="align-self:flex-start">Send review</button></div></div>`;
   return `${nav()}<main class="in app ${S.busy ? "busy" : ""}">
     <button class="back" data-go="home">← Home</button>
     <div class="hello"><div style="display:flex;gap:14px;align-items:center"><span class="av" style="width:52px;height:52px">${ini(j.client)}</span><div><h1 style="font-size:24px">${esc(j.title)}</h1><span class="note" style="font-size:14px">${esc(j.client)}${j.place ? " · " + esc(j.place) : ""} · ${PLANS[j.plan][0]}</span></div></div><span class="chip ${c}" style="font-size:14px;padding:6px 12px">${st}</span></div>
@@ -1167,17 +1200,18 @@ function profile() {
   return `${nav()}<main class="in app">
     <div class="phero"><span class="av" style="width:72px;height:72px;font-size:24px">${p.init}</span><div><h1 style="font-size:30px">${esc(p.biz)}</h1>
       <p class="note" style="font-size:15px;margin:2px 0 8px">${esc(S.who === "me" && S.acct ? `${ROLES[S.acct.role].t} · ${S.acct.type === "firm" ? "Firm" : "Independent"} · ${S.acct.work.join(", ")} · ${S.acct.area}` : { builder: "Firm · Bathrooms, kitchens and remodeling · Boston", trade: "Independent · Plumbing, water heaters and drainage · Boston", architect: "Firm · House plans, extensions and permit drawings · Boston" }[S.who])}</p>
-      <div class="badges"><span class="chip green">✓ ID checked</span><span class="chip green">✓ Bank verified</span>${S.who === "me" ? (S.acct && S.acct.reg ? `<span class="chip grey">${esc(S.acct.reg)} · not checked yet</span>` : "") : `<span class="chip green">✓ ${REGEX[S.who]}</span>`}<span class="chip grey">Paid through escrow</span></div></div></div>
-    <div class="pstats"><div><b class="num">${pd.avg.toFixed(1)}</b>${starsH(pd.avg)}<span>${pd.revs.length} reviews</span></div><div><b class="num">${pd.jobs}</b><span>${p.word}s finished on Ubuntu Pay</span></div><div><b class="num">${pd.photos}</b><span>before and after photos</span></div><div><b>0</b><span>payment disputes</span></div></div>
-    <p class="note" style="font-size:14px;max-width:70ch">Every photo here was taken in the app when a stage started and when it finished. Every review comes from a client who paid through Ubuntu Pay, written under the photos of their own ${p.word}.</p>
+      <div class="badges"><span class="chip green">✓ ID checked</span><span class="chip green">✓ Bank verified</span>${S.who === "me" ? (S.acct && S.acct.reg ? `<span class="chip grey">${esc(S.acct.reg)} · not checked yet</span>` : "") : `<span class="chip green">✓ ${REGEX[S.who]}</span>`}<span class="chip grey">Paid through escrow</span>${pd.revs.length ? `<span class="chip grey">${starsH(pd.avg)} ${pd.avg.toFixed(1)} \u00b7 ${pd.revs.length} verified reviews</span>` : ""}</div></div></div>
+    <span class="lbl" style="font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Verified work record</span>
+    <div class="pstats"><div><b class="num">${pd.jobs}</b><span>${p.word}s finished on Ubuntu Pay</span></div><div><b class="num">${pd.onTime}%</b><span>stages finished on time</span></div><div><b class="num">${pd.firstTime}%</b><span>stages approved first time</span></div><div><b>0</b><span>payment disputes</span></div></div>
+    <p class="note" style="font-size:14px;max-width:72ch">This record comes from completed work, not opinions: every stage has a before and after photo taken in the app. Reviews come only from clients who paid through Ubuntu Pay, and each one is checked against the agreement and the photos before it's published, good or bad. ${esc(p.user)} can reply to every review.</p>
     <div class="share card"><div class="hd"><span><b>Your profile link</b><br><span class="note">Only you see this box. The same profile is attached to every agreement you send.</span></span></div>
       <div class="cta-row" style="margin:0;align-items:center"><span class="num" style="font-weight:700">ubuntupay.com/p/${p.slug}</span><button class="btn sm" data-copyprof>Copy link</button></div></div>
     ${pd.items.length ? "" : `<div class="card"><b>No work on your profile yet</b><span class="note" style="font-size:14px">Every ${p.word} you run through Ubuntu Pay adds its before and after photos here, with your client's review underneath. You can also add past work now; it's marked "added by you" until a client confirms it.</span><button class="btn sm" data-addpast style="align-self:flex-start">Add past work</button></div>`}
     <div class="port">${pd.items.map(x => `<article class="card pj">
       <div class="hd"><span><b style="font-size:17px">${esc(x.title)}</b><br><span class="note">${esc(x.place)} · ${x.date}</span></span>${x.done ? `<span class="chip green">Finished</span>` : `<span class="chip amber">In progress</span>`}</div>
       <div class="pairs">${x.pairs.map(pr => `<div class="pair"><div class="ba"><figure class="shot"><img src="${pr.b}" alt="Before: ${esc(pr.n)}" loading="lazy"><figcaption>Before</figcaption></figure><figure class="shot"><img src="${pr.a}" alt="After: ${esc(pr.n)}" loading="lazy"><figcaption>After</figcaption></figure></div><span class="note">${esc(pr.n)}</span></div>`).join("")}</div>
-      ${x.review ? `<div class="rev"><div class="hd">${starsH(x.review.r)}<span class="chip grey">Verified ${p.word}</span></div><p>"${esc(x.review.c)}"</p><span class="note">${esc(x.client.split(" ")[0])} ${esc((x.client.split(" ")[1] || "")[0] || "")}. · paid through Ubuntu Pay</span>${x.review.reply ? `<div class="reply"><b>${esc(p.user)} replied:</b> ${esc(x.review.reply)}</div>` : ""}</div>`
-        : `<p class="note">${x.done ? "No review yet." : `The review appears here when the ${p.word} is finished.`}</p>`}
+      ${x.review ? `<div class="rev"><div class="hd"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${starsH(x.review.r)} ${ansH(x.review)}</span><span class="chip grey">\u2713 Verified review</span></div><p>"${esc(x.review.c)}"</p><span class="note">${esc(x.client.split(" ")[0])} ${esc((x.client.split(" ")[1] || "")[0] || "")}. · paid through Ubuntu Pay</span>${x.review.reply ? `<div class="reply"><b>${esc(p.user)} replied:</b> ${esc(x.review.reply)}</div>` : ""}</div>`
+        : `<p class="note">${x.pending ? "Review being checked. It appears here once verified." : x.done ? "No review yet." : `The review appears here when the ${p.word} is finished.`}</p>`}
     </article>`).join("")}</div>
   </main>`;
 }
@@ -1240,7 +1274,7 @@ document.addEventListener("click", e => {
   if (ds.go) return go(ds.go);
   if (ds.how !== undefined) { setHow(+ds.how, true); return; }
   if (ds.scroll) { document.getElementById(ds.scroll)?.scrollIntoView({ behavior: "smooth" }); return; }
-  if (ds.who) { S.who = ds.who; const k = EX.findIndex(e => e.role === S.who); S.calc.ex = k; S.calc.price = EX[k].price; S.calc.mine = false; S.calc.pausedUntil = Date.now() + 8000; S.draft = null; render(); return; }
+  if (ds.who) { S.who = ds.who; const k = EX.findIndex(e => e.role === S.who); S.calc.ex = k; S.calc.price = EX[k].price; S.calc.mine = false; S.calc.pausedUntil = Date.now() + 8000; S.draft = null; const keepY = window.scrollY; render(); window.scrollTo(0, keepY); return; }
   if (ds.hsel) { S.hsel = ds.hsel === "all" ? "all" : +ds.hsel; render(); return; }
   if (ds.cplan) { S.calc.plan = ds.cplan; S.calc.pausedUntil = Date.now() + 12000; render(); return; }
   if (ds.open) { S.jobId = +ds.open; S.view = "job"; S.submitOpen = null; try { history.replaceState(null, "", "#job"); } catch (_) { } render(); window.scrollTo({ top: 0 }); return; }
@@ -1287,9 +1321,13 @@ document.addEventListener("click", e => {
   if (ds.complete) { const j = J(S.jobId), k = +ds.complete, s = j.stages[k]; if (!s.ph || !s.ph.a) return;
     run(async () => { await api.sendForApproval(j, k, s.ph.a); s.s = "review"; addAct(`You sent ${s.n} to ${j.client} for approval`); toast(`Sent to ${first(j.client)} by text and email, with your before and after photos.`); }); return; }
   if (ds.rstar) { S.rv.r = +ds.rstar; render(); return; }
-  if (ds.postrev !== undefined) { const j = J(S.jobId); if (!S.rv.r) return;
-    run(async () => { const rv = { r: S.rv.r, c: S.rv.c.trim() || "No comment left.", ok: S.rv.ok, reply: "" }; await api.postReview(j, rv); j.review = rv; S.rv = { r: 0, c: "", ok: true };
-      addAct(`${j.client} left a ${rv.r}-star review`); toast(rv.ok ? "Review posted. It's on your profile under this job's photos." : "Review posted. The photos stay private."); }); return; }
+  if (ds.rvag) { S.rv.ag = ds.rvag; render(); return; }
+  if (ds.rvot) { S.rv.ot = ds.rvot; render(); return; }
+  if (ds.addreply !== undefined) { const j = J(S.jobId); if (!S.rvReply.trim()) return; j.review.reply = S.rvReply.trim(); S.rvReply = ""; toast("Reply added. It shows under the review."); render(); return; }
+  if (ds.publishrev !== undefined) { const j = J(S.jobId); j.review.status = "published"; addAct(`${j.client}'s review was verified and published`); toast(j.review.ok ? "Checked against the agreement and photos. It's now on your profile." : "Checked and published. The photos stay private."); render(); return; }
+  if (ds.postrev !== undefined) { const j = J(S.jobId); if (!S.rv.r || !S.rv.ag || !S.rv.ot) return;
+    run(async () => { const rv = { r: S.rv.r, ag: S.rv.ag, ot: S.rv.ot, c: S.rv.c.trim() || "No comment left.", ok: S.rv.ok, reply: "", status: "pending" }; await api.postReview(j, rv); j.review = rv; S.rv = { r: 0, c: "", ok: true, ag: "", ot: "" };
+      addAct(`${j.client} sent a review: being checked`); toast("Review sent. Ubuntu Pay checks it before it's published."); }); return; }
   // new job wizard
   if (ds.mode) { d.mode = ds.mode; render(); return; }
   if (ds.mk !== undefined) {
@@ -1314,6 +1352,7 @@ document.addEventListener("input", e => {
   const t = e.target, d = S.draft;
   if (t.id === "cprice") { S.calc.pausedUntil = Date.now() + 15000; S.calc.mine = true; const pre = document.getElementById("cexpre"); if (pre) pre.textContent = "Your price for"; return updateCalc(); }
   if (t.id === "rvtext") { S.rv.c = t.value; return; }
+  if (t.id === "rvreply") { S.rvReply = t.value; return; }
   if (t.dataset.j && S.join) { S.join[t.dataset.j] = t.value; return; }
   if (t.dataset.d) { d[t.dataset.d] = t.dataset.d === "price" ? Math.max(0, parseFloat(t.value) || 0) : t.value; updateSum(); }
   if (t.dataset.sn) d.stages[+t.dataset.sn].n = t.value;
@@ -1362,6 +1401,7 @@ document.addEventListener("change", e => {
   }
   setInterval(() => {
     if (S.view !== "site" || document.hidden || Date.now() < S.calc.pausedUntil) return;
+    if (window.matchMedia && matchMedia("(max-width: 720px)").matches) return;   // no auto-rotation on phones
     const inp = document.getElementById("cprice"); if (!inp || document.activeElement === inp) return;
     S.calc.ex = (S.calc.ex + 1) % EX.length; S.calc.mine = false;
     const ex = EX[S.calc.ex];
