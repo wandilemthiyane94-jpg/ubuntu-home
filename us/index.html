@@ -47,7 +47,27 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .navr select{font:inherit;font-size:13px;background:rgba(255,255,255,.1);color:var(--navfg);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 10px}
 .navr select option{color:#16201a}
 .navbtn{background:var(--brand);color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
-@media (max-width:720px){.navr select{display:none}.links button{padding:8px 10px}}
+/* Phones and small tablets: the nav becomes two rows, logo and account on top, every menu link visible below. Nothing scrolls sideways. */
+@media (max-width:900px){
+  .nav .in{flex-wrap:wrap;height:auto;padding-block:8px 6px;row-gap:4px}
+  .logo{margin-right:auto;font-size:17px}
+  .links{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:4px;margin:0 -6px}
+  .links button{flex:1 1 auto;padding:9px 10px;text-align:center;min-height:40px}
+  .navr{flex-wrap:wrap;justify-content:flex-end}
+  .nav:not(.inapp) .navr select{display:none}
+  .nav.inapp .navr .av{display:none}
+  .navr select{max-width:190px}
+  .navr .btn.sm,.navbtn{padding:8px 13px;font-size:13.5px}
+  section[id],#price{scroll-margin-top:118px}
+}
+@media (max-width:380px){
+  .logo{font-size:15px;gap:7px}.logo svg{width:24px;height:24px}
+  .navr select{max-width:124px;font-size:12px;padding:6px 8px}
+  .links button{padding:8px 6px;font-size:14px}
+  .links{flex-wrap:nowrap}
+  .navr .btn.sm,.navbtn{padding:7px 10px;font-size:13px}
+  .hero .pills button{padding:9px 11px}
+}
 /* buttons */
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .btn.p{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -55,6 +75,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .btn.sm{padding:8px 14px;font-size:13px}
 .btn.full{width:100%}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
+/* long button labels (stage names) wrap on phones instead of pushing the page sideways */
+@media (max-width:900px){.btn{white-space:normal;text-align:center;max-width:100%}}
 :root[data-theme="dark"] .btn.p,:root[data-theme="dark"] .btn.g,:root[data-theme="dark"] .navbtn{color:#0f1411}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.p,:root:not([data-theme="light"]) .btn.g,:root:not([data-theme="light"]) .navbtn{color:#0f1411}}
 .link{background:none;border:0;padding:0;color:var(--green);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
@@ -91,7 +113,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .seg button small{display:block;font-size:11px;font-weight:600;opacity:.7}
 .cstages .ct b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media (max-width:720px){
-  .cstages .wq{display:none}
   .cstages li{padding:7px 0}
   .calc{padding:16px;gap:12px;border-radius:22px}
   .pricebox span{font-size:30px}.pricebox input[type=text]{font-size:36px}
@@ -103,7 +124,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   .clabel{min-height:0}
 }
 .cstages{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.cstages li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#calcRows{transition:opacity .22s ease}#calcRows.swap{opacity:0}
+.clabel b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cstages li{display:grid;grid-template-columns:28px minmax(0,1fr) 92px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .cstages li:first-child{border-top:0}
 .cstages .cn{width:26px;height:26px;border-radius:50%;border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:12px}
 .cstages .ct b{display:block;font-size:14px}
@@ -226,6 +249,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .wa2 .ib{display:flex;gap:6px;align-items:center;padding:6px 7px 12px;background:transparent}
 .wa2 .ib .in{flex:1;background:#fff;border-radius:999px;padding:7px 11px;font-size:12px;color:#8696a0;display:flex;justify-content:space-between}
 .wa2 .ib .mic{width:32px;height:32px;border-radius:50%;background:#00a884;color:#fff;display:grid;place-items:center;font-size:13px}
+.sms{height:100%;display:flex;flex-direction:column;background:#fff;color:#111}.sms .sh{display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 10px 9px;border-bottom:1px solid #e6e8e4}.sms .sh .av2{width:38px;height:38px;border-radius:50%;background:#123b29;display:grid;place-items:center}.sms .sh b{font-size:12.5px}.sms .sh small{font-size:10.5px;color:#667}.sms .sb{flex:1;padding:8px 10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}.sms .dp{align-self:center;font-size:10.5px;color:#667;margin:2px 0}.sms .m{max-width:84%;background:#eef1ec;border-radius:16px 16px 16px 5px;padding:7px 10px;font-size:12px;line-height:1.36;animation:bubin .35s ease both}.sms .m.o{align-self:flex-end;background:#17643f;color:#fff;border-radius:16px 16px 5px 16px}.sms .m u{color:#17643f;font-weight:600}.sms .m:nth-child(3){animation-delay:.3s}.sms .m:nth-child(4){animation-delay:.6s}.sms .m:nth-child(5){animation-delay:.9s}.sms .ba2{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin:4px 0}.sms .ba2 img{width:100%;border-radius:6px;display:block}.sms .ib{display:flex;gap:6px;align-items:center;padding:6px 9px 12px}.sms .ib .in{flex:1;border:1px solid #d5d9d3;border-radius:999px;padding:7px 12px;font-size:12px;color:#8a908a}
 .lock{height:100%;display:flex;flex-direction:column;color:#fff;background:linear-gradient(160deg,#2a5a43 0%,#123b29 45%,#0c2219 100%)}
 .lock .clk{text-align:center;margin-top:14px}.lock .clk b{display:block;font-size:56px;font-weight:300;letter-spacing:-1px;line-height:1}.lock .clk small{font-size:12px;opacity:.85}
 .lock .nts{margin-top:auto;padding:10px 10px 26px;display:flex;flex-direction:column;gap:7px}
@@ -452,6 +476,15 @@ textarea{min-height:110px;resize:vertical}
 .pair{display:flex;flex-direction:column;gap:4px}
 .pj .ba{max-width:none}
 .rvchecks{margin:0;padding-left:18px;font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.rparts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rparts li{display:grid;grid-template-columns:minmax(0,1fr) 120px 96px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.rparts li:first-child{border-top:0}
+.rparts small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+.rparts li > span:last-child{text-align:right;font-weight:800}
+.rbar{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}.rbar i{display:block;height:100%;background:var(--green)}
+@media (max-width:520px){.rparts li{grid-template-columns:minmax(0,1fr) 84px}.rbar{display:none}}
+.cos{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cos li{background:var(--sunk);border-radius:10px;padding:6px 10px}
 .rev{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
 .rev p{margin:0}
 .reply{font-size:13px;background:var(--sunk);border-radius:10px;padding:8px 10px}
@@ -500,7 +533,7 @@ const api = {
   async demoClientFunds(job) { await wait(); return true; },
   async demoClientApproves(job, i) { await wait(); return true; },
   // Create a provider account from the sign-up answers. Real: POST /providers.
-  async createAccount(a) { await wait(600); return { ...a, id: false, bank: false, past: false, slug: (a.biz || a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }; },
+  async createAccount(a) { await wait(600); return { ...a, id: false, bank: false, slug: (a.biz || a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }; },
   // ID check (selfie + SA ID or passport). Real: KYC provider.
   async verifyIdentity() { await wait(900); return { verified: true }; },
   // Bank account verification for payouts. Real: escrow partner's account verification.
@@ -617,24 +650,26 @@ const seed = {
     activity: [["Today", "Rachel Green approved the 25% milestone", 0, ""], ["Wed", "Daniel Kim paid the second 50% into escrow", 16000, "held"], ["Tue", "Agreement sent to James Walker", 0, ""]]
   }
 };
-/* past, finished work that already sits on each profile (example data) */
+/* Finished jobs already run through Ubuntu Pay (example data). Providers can't add outside work: the profile and rating
+   come only from jobs run here. changes = change orders: who asked for it (by) and whose responsibility it was (resp:
+   "you", "client" or "site" for something nobody could have known, like a hidden pipe). dispute = a payment dispute was raised. */
 const PAST = {
   builder: [
     { client: "Lauren Mitchell", title: "Bathroom remodel", place: "Quincy", date: "Aug 2026", kind: "bath", stages: ["Demo", "Waterproofing", "Tile", "Fixtures and handover"],
       review: { r: 5, c: "Clear price from day one, and a photo at every step meant I always knew where things stood. Approving each stage by text took seconds.", reply: "Thanks Lauren, it was a pleasure." } },
-    { client: "Carlos Rivera", title: "Kitchen remodel", place: "Somerville", date: "Jun 2026", kind: "kitchen", stages: ["Demo", "Cabinets", "Countertops and finish"], late: 1,
+    { client: "Carlos Rivera", title: "Kitchen remodel", place: "Somerville", date: "Jun 2026", kind: "kitchen", stages: ["Demo", "Cabinets", "Countertops and finish"], late: 1, changes: [{ by: "client", resp: "client", n: "Added an island outlet" }],
       review: { r: 4, c: "Great quality. The countertops came a week late, but Mike told us right away and kept sending photos.", reply: "Thanks Carlos. The fabricator was backed up; we've added a second one." } }
   ],
   trade: [
-    { client: "Megan Foley", title: "Bathroom repipe", place: "Dorchester", date: "Jul 2026", kind: "pipe", stages: ["Remove old pipes", "New PEX lines", "Test and handover"],
+    { client: "Megan Foley", title: "Bathroom repipe", place: "Dorchester", date: "Jul 2026", kind: "pipe", stages: ["Remove old pipes", "New PEX lines", "Test and handover"], changes: [{ by: "you", resp: "site", n: "Corroded drain found behind the wall" }],
       review: { r: 5, c: "Luis sent a before and after photo at every step, so I saw the pipes before the walls were closed. Approved each stage by text.", reply: "" } },
     { client: "Brian Walsh", title: "Burst pipe repair", place: "South Boston", date: "Sep 2026", kind: "pipe", stages: ["Find the leak", "Repair and test"],
       review: { r: 5, c: "Came out the same day, found the leak fast and the price didn't change. Paying stage by stage felt fair to both of us.", reply: "Thanks Brian!" } }
   ],
   architect: [
-    { client: "Nicole Adams", title: "Basement conversion plans", place: "Arlington", date: "Oct 2026", kind: "plan", stages: ["Existing conditions", "Design", "Permit approval"],
+    { client: "Nicole Adams", title: "Basement conversion plans", place: "Arlington", date: "Oct 2026", kind: "plan", stages: ["Existing conditions", "Design", "Permit approval"], changes: [{ by: "you", resp: "you", n: "Redrew the plans for an egress window rule" }],
       review: { r: 5, c: "Grace showed us the space next to each new drawing, and we approved every stage by text. The permit was approved first time.", reply: "" } },
-    { client: "Tom Sullivan", title: "Kitchen and deck design", place: "Milton", date: "Aug 2026", kind: "plan", stages: ["Concept", "Final drawings"], late: 1,
+    { client: "Tom Sullivan", title: "Kitchen and deck design", place: "Milton", date: "Aug 2026", kind: "plan", stages: ["Concept", "Final drawings"], late: 1, changes: [{ by: "client", resp: "client", n: "Made the deck bigger" }],
       review: { r: 4, c: "Good design and clear drawings. The final set took a week longer than planned, but she kept us posted.", reply: "Thanks Tom. The structural engineer's review took longer than expected." } }
   ]
 };
@@ -737,25 +772,40 @@ function status(j) {
   const s = j.stages[i].s;
   return s === "review" ? ["Waiting for approval", "amber"] : s === "started" ? ["In progress", "green"] : s === "funded" ? ["Ready to start", "green"] : ["Waiting for payment", "amber"];
 }
-/* profile: finished past work + approved stages of current jobs, each with before/after photos and the client's review */
+/* profile: finished Ubuntu Pay jobs + approved stages of current jobs, each with before/after photos and the client's review */
 function profileData() {
   const w = S.who, items = [];
-  PAST[w].forEach((p, n) => items.push({ client: p.client, title: p.title, place: p.place, date: p.date, done: true, late: p.late || 0,
+  PAST[w].forEach((p, n) => items.push({ client: p.client, title: p.title, place: p.place, date: p.date, done: true, late: p.late || 0, changes: p.changes || [], dispute: !!p.dispute,
     review: p.review ? { ag: "yes", ot: p.late ? "late" : "yes", ...p.review } : null,
     pairs: p.stages.map((st, i) => ({ n: st, b: sp(p.kind, false, n * 10 + i), a: sp(p.kind, true, n * 10 + i) })) }));
   D().jobs.forEach(j => {
     const ok = j.stages.filter(s => s.s === "paid" && s.ph && s.ph.b && s.ph.a);
     if (!ok.length || (j.review && j.review.ok === false)) return;
     const pub = j.review && j.review.status === "published";
-    items.unshift({ client: j.client, title: j.title, place: j.place, date: curI(j) < 0 ? "Dec 2026" : "In progress", done: curI(j) < 0, late: pub && j.review.ot !== "yes" ? 1 : 0,
+    items.unshift({ client: j.client, title: j.title, place: j.place, date: curI(j) < 0 ? "Dec 2026" : "In progress", done: curI(j) < 0, late: pub && j.review.ot !== "yes" ? 1 : 0, changes: j.changes || [], dispute: !!j.dispute,
       review: pub ? j.review : null, pending: !!(j.review && !pub),
       pairs: ok.map((s, i) => ({ n: s.n, b: phUrl(j.kind, s.ph.b, false, j.id * 10 + i), a: phUrl(j.kind, s.ph.a, true, j.id * 10 + i) })) });
   });
   const revs = items.filter(x => x.review).map(x => x.review);
   const stg = items.reduce((a, x) => a + x.pairs.length, 0), late = items.reduce((a, x) => a + (x.late || 0), 0);
-  return { items, revs, avg: revs.length ? revs.reduce((a, r) => a + r.r, 0) / revs.length : 0, photos: stg * 2, jobs: items.filter(x => x.done).length,
-    stages: stg, onTime: stg ? Math.round((stg - late) / stg * 100) : 0, firstTime: stg ? 100 : 0 };
+  const fin = items.filter(x => x.done), cos = items.flatMap(x => x.changes), mine = cos.filter(c => c.resp === "you").length;
+  const avg = revs.length ? revs.reduce((a, r) => a + r.r, 0) / revs.length : 0;
+  /* The Ubuntu Pay rating, out of 5. Only jobs run here count; nothing can be added from outside.
+     Each part is a share from 0 to 1, weighted (example weights, to set in the pilot). */
+  const who = S.who === "me" ? "you" : PP().user;
+  const parts = [
+    { k: "calm", t: "Finished without a dispute", w: 0.30, v: fin.length ? fin.filter(x => !x.dispute).length / fin.length : null, d: `${fin.filter(x => !x.dispute).length} of ${fin.length} ${PP().word}s` },
+    { k: "time", t: "Stages finished on time", w: 0.25, v: stg ? (stg - late) / stg : null, d: `${stg - late} of ${stg} stages` },
+    { k: "chg", t: `Stages with no change order caused by ${who}`, w: 0.20, v: stg ? Math.max(0, stg - mine) / stg : null, d: `${cos.length} change order${cos.length === 1 ? "" : "s"}, ${mine} caused by ${who}` },
+    { k: "cli", t: "Clients' verified reviews", w: 0.25, v: revs.length ? avg / 5 : null, d: `${avg.toFixed(1)} out of 5 from ${revs.length} review${revs.length === 1 ? "" : "s"}` }
+  ];
+  const used = parts.filter(x => x.v !== null), W = used.reduce((a, x) => a + x.w, 0);
+  const score = fin.length && W ? 5 * used.reduce((a, x) => a + x.w * x.v, 0) / W : 0;
+  return { items, revs, avg, score, parts, photos: stg * 2, jobs: fin.length, disputes: fin.filter(x => x.dispute).length, cos, mine,
+    stages: stg, onTime: stg ? Math.round((stg - late) / stg * 100) : 0 };
 }
+const RESP = { you: n => n === "you" ? "your responsibility" : n + "'s responsibility", client: () => "the client's responsibility", site: () => "nobody's fault: found on site" };
+const ratingH = pd => pd.score ? `${starsH(pd.score)} ${pd.score.toFixed(1)} Ubuntu Pay rating` : "No rating yet";
 const AG = { yes: "Done as agreed", mostly: "Mostly as agreed", no: "Not as agreed" };
 const OT = { yes: "On time", late: "A little late", very: "Very late" };
 const ansH = r => r && r.ag ? `<span class="chip ${r.ag === "yes" ? "green" : "amber"}">${r.ag === "yes" ? "\u2713 " : ""}${AG[r.ag]}</span><span class="chip ${r.ot === "yes" ? "green" : "amber"}">${r.ot === "yes" ? "\u2713 " : ""}${OT[r.ot]}</span>` : "";
@@ -763,7 +813,7 @@ const starsH = (n) => `<span class="stars" aria-label="${n.toFixed(1)} out of 5"
 function profileCard(compact) {
   const pd = profileData(), thumbs = pd.items.flatMap(x => x.pairs.map(p => p.a)).slice(0, 3);
   return `<div class="pcard ${compact ? "c" : ""}"><div class="pthumbs">${thumbs.map(u => `<img src="${u}" alt="">`).join("")}</div>
-    <div class="pmeta"><b>${esc(PP().biz)}</b><span>${starsH(pd.avg)} ${pd.avg.toFixed(1)} · ${pd.revs.length} reviews · ${pd.photos} site photos</span><span class="l">ubuntupay.com/p/${PP().slug}</span></div></div>`;
+    <div class="pmeta"><b>${esc(PP().biz)}</b><span>${ratingH(pd)} · ${pd.jobs} finished · ${pd.photos} site photos</span><span class="l">ubuntupay.com/p/${PP().slug}</span></div></div>`;
 }
 function fundTargets(j) {
   const i = curI(j); if (i < 0) return [];
@@ -776,9 +826,11 @@ const PLANS = {
   phase: ["4 × 25%", "For clients who can't pay 50% up front. 25% goes straight to you to set up, then they pay each next 25% into escrow before that milestone begins."]
 };
 const PHASE_ADVICE = "Do only the work each 25% covers, and no more. If the next 25% isn't paid when you finish a part, stop and be ready to leave site until it is.";
-function whenQ(plan, k) {
-  if (plan === "fifty") return k === 0 ? "50% deposit at signing: 25% passes straight to you to set up, 25% stays in escrow until this milestone" : "Paid into escrow at the 50% milestone";
-  return k === 0 ? "Paid at signing, straight to you to set up" : "Paid into escrow before this milestone begins";
+/* One plain line per milestone: when this money reaches you. f scales the amounts (1 - fee) where the row shows take-home pay. */
+function whenPaid(plan, all, k, f = 1) {
+  const x = all[k];
+  if (k === 0) return plan === "fifty" ? `${R(x.dp0 * f)} at signing to set up, ${R((x.a - x.dp0) * f)} when you reach 50%` : "At signing, to set up";
+  return `When you reach ${mlabel(all, k).replace(" milestone", "")} and your client approves`;
 }
 function payNow(stages, plan) { return stages.length ? parts(stages, plan)[0].a : 0; }
 let toastT;
@@ -806,7 +858,7 @@ const I = {
 /* ============================ NAV ============================ */
 function nav() {
   const app = S.view !== "site";
-  return `<header class="nav"><div class="in">
+  return `<header class="nav${app ? " inapp" : ""}"><div class="in">
     <button class="logo" data-go="${app ? "home" : "site"}">${I.house}Ubuntu Pay</button>
     <nav class="links" aria-label="Main">${app
       ? `<button class="${S.view === "home" ? "on" : ""}" data-go="home">Home</button><button class="${S.view === "new-job" ? "on" : ""}" data-go="new-job">New ${PP().word}</button><button class="${S.view === "profile" ? "on" : ""}" data-go="profile">Profile</button><button data-go="site">Website</button>`
@@ -903,7 +955,7 @@ function feeRows(price) {
       "For clients who can't pay 50% up front. Do only the work each 25% covers.");
 }
 /* How it works: the phone shows each step as it really happens.
-   Steps 1-2 happen on the Ubuntu Pay site; steps 3-4 arrive in text; step 5 lands on the lock screen. */
+   Steps 1-2 happen on the Ubuntu Pay site; steps 3-4 arrive by text; step 5 lands on the lock screen. */
 function phoneScreen(k) {
   const p = PP(), c = first(p.newClient[0]), price = S.calc.price || p.price, cp = clientPrice("fifty", price), q = quarters([{ n: "", a: cp }]);
   const kind = KIND[S.who] || "bath";
@@ -911,8 +963,8 @@ function phoneScreen(k) {
   const sbar = `<div class="sbar"><span>9:41</span><span>${ic}</span></div>`;
   const house = I.house.replace('viewBox', 'width="16" height="16" viewBox').replace('var(--brand)', '#fff');
   const web = (path, body) => `<div class="web">${sbar}<div class="url">🔒 ubuntupay.com/${path}</div><div class="bar2">${house} Ubuntu Pay</div><div class="wb">${body}</div></div>`;
-  const wa = body => `<div class="wa2">${sbar}<div class="wh"><span class="bk">‹</span><span class="av2">${esc(p.init)}</span><span><b>${esc(p.biz)} <span class="vt">✓</span></b><small>Business account</small></span></div>
-    <div class="wb2"><span class="dp">Today</span>${body}</div><div class="ib"><span class="in"><span>Message</span><span>📎 📷</span></span><span class="mic">🎙</span></div></div>`;
+  const wa = body => `<div class="sms">${sbar}<div class="sh"><span class="av2">${house}</span><b>Ubuntu Pay</b><small>Text message</small></div>
+    <div class="sb"><span class="dp">Today</span>${body}</div><div class="ib"><span class="in">Text message</span></div></div>`;
   const items = p.stages.map(([n, pct]) => [n, Math.round(price * pct / 10000) * 100]);
   const screens = [
     web("new-job", `<h4>New ${esc(p.word)}</h4>
@@ -926,13 +978,12 @@ function phoneScreen(k) {
       <div class="chips2"><span class="on">50% at signing</span><span>4 × 25%</span></div>
       <div class="fld"><small>Contract</small>✓ Ubuntu Pay agreement · stages, payment rules, changes and disputes</div>
       <div class="cta g">Send to ${esc(c)} by text</div>`),
-    wa(`<div class="m"><div class="lp"><i>Agreement · ${esc(p.job)}</i><div>ubuntupay.com/a/7KQ2</div></div>Hi ${esc(c)}, it's ${esc(p.user)}. Here's our agreement: ${R(price)}. Pay 50% at signing and I'll take 0.5% off: <b>${R(cp)}</b>.<span class="t">11:47</span></div>
-      <div class="tb"><span>↗ Read, sign and pay</span></div>
-      <div class="m o">Signed and paid 👍<span class="t">11:52</span></div>
-      <div class="m">Thanks ${esc(c)}! ${R(q[0].a)} came through for set-up. We start Monday.<span class="t">11:53</span></div>`),
-    wa(`<div class="m">🔒 ${R(q[1].a)} is held in escrow for the 50% milestone. ${esc(p.user)} has started.<span class="t">09:02</span></div>
-      <div class="m">${esc(p.user)} reached the 50% milestone. Before and after:<div class="ba2"><img src="${sp(kind, false, 7)}" alt="Before"><img src="${sp(kind, true, 7)}" alt="After"></div>Please check it within 48 hours.<span class="t">16:20</span></div>
-      <div class="tb"><span>✓ Approve</span><span>Ask for changes</span></div>`),
+    wa(`<div class="m">Ubuntu Pay: ${esc(p.user)} from ${esc(p.biz)} sent you an agreement for ${R(price)}. Pay 50% at signing and get 0.5% off: <b>${R(cp)}</b>. Read, sign and pay: <u>ubuntupay.com/a/7KQ2</u><br>Reply STOP to opt out.</div>
+      <div class="m o">Signed and paid 👍</div>
+      <div class="m">Ubuntu Pay: Thanks ${esc(c)}! ${R(q[0].a)} went to ${esc(p.user)} for set-up. Work starts Monday.</div>`),
+    wa(`<div class="m">Ubuntu Pay: 🔒 ${R(q[1].a)} is held in escrow for the 50% milestone. ${esc(p.user)} has started.</div>
+      <div class="m">Ubuntu Pay: ${esc(p.user)} reached the 50% milestone. Before and after:<div class="ba2"><img src="${sp(kind, false, 7)}" alt="Before"><img src="${sp(kind, true, 7)}" alt="After"></div>Reply YES to approve, or ask for changes: <u>ubuntupay.com/a/7KQ2</u>. Please check it within 48 hours.</div>
+      <div class="m o">YES</div>`),
     `<div class="lock"><div class="sbar"><span></span><span>${ic}</span></div><div class="clk"><b>4:21</b><small>Thursday, 10 December</small></div><div class="nts">
       <div class="nt"><span class="ni">${house}</span><span><b>Ubuntu Pay <span>now</span></b><p>${esc(c)} approved the 50% milestone.</p></span></div>
       <div class="nt"><span class="ni">${house}</span><span><b>Ubuntu Pay <span>now</span></b><p>${R(q[1].a * (1 - feeOf("fifty")))} is on its way to your bank.</p></span></div>
@@ -966,7 +1017,7 @@ function calcRows(price, plan) {
   const items = ex.stages.map(([nm, pct]) => ({ n: nm, a: Math.round(price * pct / 10000) * 100 }));
   if (items.length) items[items.length - 1].a += price - items.reduce((a, x) => a + x.a, 0);
   const cp = clientPrice(plan, price), q = parts(scaleTo(items, cp), plan), dep = q[0].dp0, firstPay = q[0].a, w = P[S.who].word;
-  return `<ol class="cstages">${q.map((x, k) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(x.n)}</b><small>${mlabel(q, k)}<span class="wq"> · ${whenQ(plan, k)}</span></small></span><span class="ca"><b class="num">${R(x.a * (1 - feeOf(plan)))}</b><small>${k === 0 ? (plan === "fifty" ? "half at signing, half at 50%" : "to you at signing") : "to you on approval"}</small></span></li>`).join("")}</ol>
+  return `<ol class="cstages">${q.map((x, k) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(x.n)}</b><small>${whenPaid(plan, q, k, 1 - feeOf(plan))}</small></span><span class="ca"><b class="num">${R(x.a * (1 - feeOf(plan)))}</b></span></li>`).join("")}</ol>
     ${plan === "phase" ? `<p class="note" style="margin:6px 0 0"><b>Phased clients:</b> ${PHASE_ADVICE}</p>` : ""}
     <div class="you"><span class="lbl">You get in total</span><b class="num">${R(cp * (1 - feeOf(plan)))}</b></div>
     <p class="note" style="margin:6px 0 0">${plan === "fifty" ? "1.5% fee. Your client gets 0.5% off for paying 50% up front." : "2% fee. Clients who pay 50% up front get 0.5% off and your fee drops to 1.5%."} Free to sign up.</p>`;
@@ -993,8 +1044,8 @@ function home() {
     else if (i >= 0 && j.stages[i].s === "review") wait_.push(["g", `${c} is checking part ${i + 1}`, (j.stages[i].dp || 0) >= j.stages[i].a ? `You already have this 25% from signing` : `${R(j.stages[i].a - (j.stages[i].dp || 0))} is paid to you when ${c} approves, or automatically in 48 hours`, ""]);
   });
   const tasks = S.who === "me"
-    ? [["Create your account", true], ["Choose your type of work", true], ["Check your ID", S.acct.id, "data-verify"], ["Add your bank account", S.acct.bank, "data-addbank"], ["Add photos of past work", S.acct.past, "data-addpast"]]
-    : [["Create your account", true], ["Choose your type of work", true], ["Check your ID", true], ["Add your bank account", true], ["Add photos of past work", false, "data-addpast"]];
+    ? [["Create your account", true], ["Choose your type of work", true], ["Check your ID", S.acct.id, "data-verify"], ["Add your bank account", S.acct.bank, "data-addbank"]]
+    : [["Create your account", true], ["Choose your type of work", true], ["Check your ID", true], ["Add your bank account", true]];
   const setupDone = tasks.filter(t => t[1]).length, nextT = tasks.find(t => !t[1]);
   return `${nav()}<main class="in app">
     <div class="hello"><h1>Hello, ${esc(p.user)}</h1><button class="btn p" data-go="new-job">${I.plus.replace('width="24" height="24"', 'width="18" height="18"')} New ${p.word}</button></div>
@@ -1009,9 +1060,9 @@ function home() {
               <span class="rt"><b class="num">${R(t)}</b><span class="chip ${c}">${st}</span></span></button>`; }).join("")}</div></div>
       </div>
       <div class="col">
-        <div class="card setup"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--brand)" stroke-width="3" stroke-dasharray="${setupDone / 5 * 94.2} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${setupDone}/5</text></svg>
+        <div class="card setup"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="3"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--brand)" stroke-width="3" stroke-dasharray="${setupDone / tasks.length * 94.2} 94.2" transform="rotate(-90 18 18)" stroke-linecap="round"/><text x="18" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${setupDone}/${tasks.length}</text></svg>
           <div style="flex:1;min-width:0"><b>${nextT ? "Set up your account" : "Your account is set up"}</b><span>${nextT ? `Next: ${nextT[0].charAt(0).toLowerCase() + nextT[0].slice(1)}.` : "You're ready to send agreements and get paid."}</span>
-          ${nextT ? `<button class="link" ${nextT[2]} style="margin-top:4px">${nextT[0].replace("your ", "").replace("Add photos of past work", "Add past work")} →</button>` : ""}</div></div>
+          ${nextT ? `<button class="link" ${nextT[2]} style="margin-top:4px">${nextT[0].replace("your ", "")} →</button>` : ""}</div></div>
         <div class="card"><div class="qa">
           <button data-go="new-job"><i>${I.plus}</i>New ${p.word}</button>
           <button data-askany><i>${I.ask}</i>Ask for payment</button>
@@ -1096,14 +1147,14 @@ function newJob() {
     <button class="link" data-addstage>+ Add a stage</button>
     <div class="f">How your client pays<div class="seg">${Object.keys(PLANS).map(k => `<button class="${d.plan === k ? "on" : ""}" data-plan="${k}">${PLANS[k][0]} · ${pctF(k)} fee</button>`).join("")}</div></div>
     <p class="planx">${PLANS[d.plan][1]}</p>
-    <div class="f">How the money moves<ol class="cstages">${parts(scaleTo(d.stages, t), d.plan).map((q, k, all) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(q.n)}</b><small>${mlabel(all, k)} · ${whenQ(d.plan, k)}</small></span><span class="ca"><b class="num">${R(q.a)}</b></span></li>`).join("")}</ol></div>
+    <div class="f">How the money moves<ol class="cstages">${parts(scaleTo(d.stages, t), d.plan).map((q, k, all) => `<li><span class="cn">${k + 1}</span><span class="ct"><b>${esc(q.n)}</b><small>${whenPaid(d.plan, all, k)}</small></span><span class="ca"><b class="num">${R(q.a)}</b></span></li>`).join("")}</ol></div>
     ${d.plan === "phase" ? `<p class="planx"><b>Phased client:</b> ${PHASE_ADVICE}</p>` : ""}
     ${d.err ? `<p class="err">${esc(d.err)}</p>` : ""}
     <div class="ctas"><button class="btn" data-step="1">Back</button><button class="btn p" data-step="3">Next: send</button></div>`;
   if (d.step === 3) body = `
     <p class="note" style="font-size:14px;margin:0">${esc(first(d.client))} gets this by text and by email. Nothing to download.</p>
     <div class="wa">Hi ${esc(first(d.client))}, it's ${esc(p.user)} from ${esc(p.biz)}. Here's the agreement for <b>${esc(d.title.toLowerCase())}</b>: ${d.plan === "fifty" ? `${R(t0)}. Pay 50% at signing and I'll take 0.5% off: <b>${R(t)}</b>.` : `${R(t)}, paid 25% at a time. If you can pay 50% at signing, I'll take 0.5% off (${R(clientPrice("fifty", t0))}).`} The first 25% comes to me at signing to set up. The rest is held safely in escrow and paid to me as you approve each milestone.<br><span class="l">ubuntupay.com/a/…</span>${profileCard(true)}</div>
-    <p class="note">Every agreement you send includes your profile, so a new client sees your past work, before and after photos and reviews before they sign.</p>
+    <p class="note">Every agreement you send includes your profile, so a new client sees your Ubuntu Pay rating, the before and after photos from your finished jobs and your clients' reviews before they sign.</p>
     ${S.who === "me" && !(S.acct.id && S.acct.bank) ? `<div class="card" style="border-color:var(--amber);background:var(--amber-soft);padding:14px;gap:10px"><b>Before your first agreement: check your ID and bank (about 2 minutes)</b><span class="note" style="font-size:13px">Clients pay into escrow, so we need to know who you are and where to send your money.</span>
       <div class="cta-row" style="margin:0">${S.acct.id ? `<span class="chip green">✓ ID checked</span>` : `<button class="btn sm" data-verify>Check my ID</button>`}${S.acct.bank ? `<span class="chip green">✓ Bank added</span>` : `<button class="btn sm" data-addbank>Add my bank</button>`}</div></div>` : ""}
     <div class="ctas"><button class="btn" data-step="2">Back</button><button class="btn g" data-send ${S.who === "me" && !(S.acct.id && S.acct.bank) ? "disabled" : ""}>Send to ${esc(first(d.client))} by text</button></div>`;
@@ -1200,15 +1251,20 @@ function profile() {
   return `${nav()}<main class="in app">
     <div class="phero"><span class="av" style="width:72px;height:72px;font-size:24px">${p.init}</span><div><h1 style="font-size:30px">${esc(p.biz)}</h1>
       <p class="note" style="font-size:15px;margin:2px 0 8px">${esc(S.who === "me" && S.acct ? `${ROLES[S.acct.role].t} · ${S.acct.type === "firm" ? "Firm" : "Independent"} · ${S.acct.work.join(", ")} · ${S.acct.area}` : { builder: "Firm · Bathrooms, kitchens and remodeling · Boston", trade: "Independent · Plumbing, water heaters and drainage · Boston", architect: "Firm · House plans, extensions and permit drawings · Boston" }[S.who])}</p>
-      <div class="badges"><span class="chip green">✓ ID checked</span><span class="chip green">✓ Bank verified</span>${S.who === "me" ? (S.acct && S.acct.reg ? `<span class="chip grey">${esc(S.acct.reg)} · not checked yet</span>` : "") : `<span class="chip green">✓ ${REGEX[S.who]}</span>`}<span class="chip grey">Paid through escrow</span>${pd.revs.length ? `<span class="chip grey">${starsH(pd.avg)} ${pd.avg.toFixed(1)} \u00b7 ${pd.revs.length} verified reviews</span>` : ""}</div></div></div>
+      <div class="badges"><span class="chip green">✓ ID checked</span><span class="chip green">✓ Bank verified</span>${S.who === "me" ? (S.acct && S.acct.reg ? `<span class="chip grey">${esc(S.acct.reg)} · not checked yet</span>` : "") : `<span class="chip green">✓ ${REGEX[S.who]}</span>`}<span class="chip grey">Paid through escrow</span><span class="chip grey">${ratingH(pd)}</span></div></div></div>
     <span class="lbl" style="font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">Verified work record</span>
-    <div class="pstats"><div><b class="num">${pd.jobs}</b><span>${p.word}s finished on Ubuntu Pay</span></div><div><b class="num">${pd.onTime}%</b><span>stages finished on time</span></div><div><b class="num">${pd.firstTime}%</b><span>stages approved first time</span></div><div><b>0</b><span>payment disputes</span></div></div>
-    <p class="note" style="font-size:14px;max-width:72ch">This record comes from completed work, not opinions: every stage has a before and after photo taken in the app. Reviews come only from clients who paid through Ubuntu Pay, and each one is checked against the agreement and the photos before it's published, good or bad. ${esc(p.user)} can reply to every review.</p>
+    <div class="pstats"><div><b class="num">${pd.jobs}</b><span>${p.word}s finished on Ubuntu Pay</span></div><div><b class="num">${pd.disputes}</b><span>disputes</span></div><div><b class="num">${pd.onTime}%</b><span>stages finished on time</span></div><div><b class="num">${pd.mine}</b><span>change orders caused by ${S.who === "me" ? "you" : esc(p.user)}</span></div></div>
+    <div class="card rating"><div class="hd"><h2>${pd.score ? `${starsH(pd.score)} ${pd.score.toFixed(1)} out of 5` : "No rating yet"}</h2><span class="note">Ubuntu Pay rating</span></div>
+      ${pd.score ? `<ul class="rparts">${pd.parts.map(x => `<li><span><b>${x.t}</b><small>${x.d}</small></span><span class="rbar" aria-hidden="true"><i style="width:${x.v === null ? 0 : Math.round(x.v * 100)}%"></i></span><span class="num">${x.v === null ? "–" : Math.round(x.v * 100) + "%"}<small>counts ${Math.round(x.w * 100)}%</small></span></li>`).join("")}</ul>`
+        : `<p class="note" style="font-size:14px">Your rating starts when you finish your first ${p.word} on Ubuntu Pay.</p>`}
+      <p class="note">Worked out only from ${p.word}s run on Ubuntu Pay. Work done elsewhere can't be added. A change order counts against ${S.who === "me" ? "you only when it was your" : esc(p.user) + " only when it was " + esc(p.user) + "'s"} responsibility, whoever asked for it.</p></div>
+    <p class="note" style="font-size:14px;max-width:72ch">This record comes only from ${p.word}s run on Ubuntu Pay: every stage has a before and after photo taken in the app. Reviews come only from clients who paid through Ubuntu Pay, and each one is checked against the agreement and the photos before it's published, good or bad. ${esc(p.user)} can reply to every review.</p>
     <div class="share card"><div class="hd"><span><b>Your profile link</b><br><span class="note">Only you see this box. The same profile is attached to every agreement you send.</span></span></div>
       <div class="cta-row" style="margin:0;align-items:center"><span class="num" style="font-weight:700">ubuntupay.com/p/${p.slug}</span><button class="btn sm" data-copyprof>Copy link</button></div></div>
-    ${pd.items.length ? "" : `<div class="card"><b>No work on your profile yet</b><span class="note" style="font-size:14px">Every ${p.word} you run through Ubuntu Pay adds its before and after photos here, with your client's review underneath. You can also add past work now; it's marked "added by you" until a client confirms it.</span><button class="btn sm" data-addpast style="align-self:flex-start">Add past work</button></div>`}
+    ${pd.items.length ? "" : `<div class="card"><b>No work on your profile yet</b><span class="note" style="font-size:14px">Every ${p.word} you run through Ubuntu Pay adds its before and after photos here, with your client's review underneath once we've checked it against the work.</span></div>`}
     <div class="port">${pd.items.map(x => `<article class="card pj">
       <div class="hd"><span><b style="font-size:17px">${esc(x.title)}</b><br><span class="note">${esc(x.place)} · ${x.date}</span></span>${x.done ? `<span class="chip green">Finished</span>` : `<span class="chip amber">In progress</span>`}</div>
+      ${x.changes.length ? `<ul class="cos">${x.changes.map(c => `<li><b>Change order:</b> ${esc(c.n)} <span class="note">· asked for by ${c.by === "you" ? esc(p.user) : "the client"}, ${RESP[c.resp](S.who === "me" ? "you" : p.user)}</span></li>`).join("")}</ul>` : ""}
       <div class="pairs">${x.pairs.map(pr => `<div class="pair"><div class="ba"><figure class="shot"><img src="${pr.b}" alt="Before: ${esc(pr.n)}" loading="lazy"><figcaption>Before</figcaption></figure><figure class="shot"><img src="${pr.a}" alt="After: ${esc(pr.n)}" loading="lazy"><figcaption>After</figcaption></figure></div><span class="note">${esc(pr.n)}</span></div>`).join("")}</div>
       ${x.review ? `<div class="rev"><div class="hd"><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${starsH(x.review.r)} ${ansH(x.review)}</span><span class="chip grey">\u2713 Verified review</span></div><p>"${esc(x.review.c)}"</p><span class="note">${esc(x.client.split(" ")[0])} ${esc((x.client.split(" ")[1] || "")[0] || "")}. · paid through Ubuntu Pay</span>${x.review.reply ? `<div class="reply"><b>${esc(p.user)} replied:</b> ${esc(x.review.reply)}</div>` : ""}</div>`
         : `<p class="note">${x.pending ? "Review being checked. It appears here once verified." : x.done ? "No review yet." : `The review appears here when the ${p.word} is finished.`}</p>`}
@@ -1259,7 +1315,18 @@ function render() {
   if (S.view === "new-job" && !S.draft) S.draft = freshDraft();
   if (S.view === "join" && !S.join) S.join = freshJoin();
   document.getElementById("root").innerHTML = (VIEWS[S.view] || site)();
+  reserveCalc();
 }
+/* The calculator rotates through examples with 3 or 4 milestones. Reserve the height of the tallest one, so the card
+   and everything below it never jump when the example changes. Measured off-screen in one go, before the browser paints. */
+function reserveCalc() {
+  const rows = document.getElementById("calcRows"); if (!rows) return;
+  const keep = rows.innerHTML, ex0 = S.calc.ex; let m = 0;
+  rows.style.minHeight = "";
+  EX.forEach((e, i) => { S.calc.ex = i; rows.innerHTML = calcRows(e.price, S.calc.plan); m = Math.max(m, rows.offsetHeight); });
+  S.calc.ex = ex0; rows.innerHTML = keep; rows.style.minHeight = m + "px";
+}
+let resizeT; window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(reserveCalc, 150); });
 function go(v) {
   if (v === "new-job" && (S.view !== "new-job" || !S.draft || S.draft.step === 3 && S.draft.job)) S.draft = freshDraft();
   S.view = v; S.submitOpen = null;
@@ -1312,7 +1379,6 @@ document.addEventListener("click", e => {
   }
   if (ds.verify !== undefined) { run(async () => { await api.verifyIdentity(); S.acct.id = true; toast("ID checked"); }); return; }
   if (ds.addbank !== undefined) { run(async () => { await api.addBank(); S.acct.bank = true; toast("Bank account verified. Payouts will go here."); }); return; }
-  if (ds.addpast !== undefined) { if (S.acct && S.who === "me") S.acct.past = true; toast('In the real app you upload before and after photos of past work. They show as "added by you" until a client confirms.'); render(); return; }
   // stage photos: before to start, after to finish
   if (ds.sample) { const j = J(S.jobId), s = j.stages[+ds.k]; s.ph = s.ph || {}; s.ph[ds.sample] = "s"; render(); return; }
   if (ds.retake) { const j = J(S.jobId), s = j.stages[+ds.k]; delete s.ph[ds.retake]; render(); return; }
@@ -1409,7 +1475,9 @@ document.addEventListener("change", e => {
     if (pre) pre.textContent = "Example";
     if (r) r.textContent = ROLES[ex.role].t;
     if (j) typeTo(j, ex.job);
-    animPrice(ex.price);
+    const rows = document.getElementById("calcRows");
+    if (rows && !reduce) { rows.classList.add("swap"); setTimeout(() => { animPrice(ex.price); rows.classList.remove("swap"); }, 220); }
+    else animPrice(ex.price);
   }, 8000);
   document.addEventListener("focusin", e => { if (e.target.id === "cprice") S.calc.pausedUntil = Date.now() + 15000; });
 })();
@@ -1443,7 +1511,7 @@ document.addEventListener("change", e => {
       <label class="q">What's most useful?<textarea id="fbuseful" placeholder="For example: knowing the money is there before I start">${esc(F.useful)}</textarea></label>
       <label class="q">What's confusing, missing or wrong?<textarea id="fbmissing" placeholder="Anything at all. Screens, words, prices, how it would work on a real job">${esc(F.missing)}</textarea></label>
       ${F.msg ? `<div class="fbmsg ${F.warn ? "warn" : ""}">${esc(F.msg)}</div>` : ""}
-      ${F.copy ? `<button class="btn full" type="button" data-fbcopy>${F.copied ? "Copied. Paste it into text, text or email" : "Copy my feedback"}</button>` : ""}
+      ${F.copy ? `<button class="btn full" type="button" data-fbcopy>${F.copied ? "Copied. Paste it into a text or email" : "Copy my feedback"}</button>` : ""}
       <button class="btn p full" type="button" data-fbsend ${F.busy ? "disabled" : ""}>${F.busy ? "Sending…" : F.sent ? "Send more feedback" : "Send feedback"}</button>
     </div>` : ""}`;
   }
@@ -1473,7 +1541,7 @@ document.addEventListener("change", e => {
         F.warn = true;
         const denied = err && (err.code === "no_db" || err.code === "invalid_argument" || err.code === "not_granted");
         F.copy = denied;
-        F.msg = denied ? "Copy your answers and send them to the person who shared this link, by WhatsApp, text or email."
+        F.msg = denied ? "Copy your answers and send them to the person who shared this link, by text or email."
           : "That didn't send. Your answers are still here, so please try again in a moment.";
       }
       F.busy = false; draw();
