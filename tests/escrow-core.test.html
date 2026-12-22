@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>escrow-core tests</title></head>
+<body>
+<pre id="out">running…</pre>
+<script type="module">
+// Runs the Escrow.com logic against a fake Escrow.com and an in-memory database.
+// Open through a local web server (python -m http.server, from the repo folder), then /tests/escrow-core.test.html
+import { createHandler, escrowClient, buildStageTransaction, advance, readWebhook, stateFromTransaction } from "../supabase/functions/escrow/escrow-core.js";
+
+const lines = []; let failed = 0;
+const ok = (cond, name, extra) => { if (!cond) failed++; lines.push(`${cond ? "PASS" : "FAIL"}  ${name}${!cond && extra !== undefined ? "  -> " + JSON.stringify(extra) : ""}`); };
+
+// ---- fake Escrow.com ----
+const calls = [];
+const txs = new Map(); let nextId = 3000001;
+let shipNeedsTracking = false, refuseCreate = false;
+async function fakeFetch(url, init) {
+  const u = new URL(url), path = u.pathname.replace("/2017-09-01", ""), body = init.body ? JSON.parse(init.body) : null;
+  const as = init.headers["As-Customer"] || null;
+  calls.push({ method: init.method, path, body, as, auth: init.headers.Authorization });
+  const reply = (status, data) => new Response(JSON.stringify(data), { status });
+  if (init.method === "POST" && path === "/transaction") {
+    if (refuseCreate) return reply(422, { error: "nope" });
+    const id = nextId++;
+    const tx = { id, ...body, items: body.items.map((it, i) => ({ ...it, id: id * 10 + i, status: {} })) };
+    txs.set(String(id), tx);
+    return reply(201, tx);
+  }
+  const m = path.match(/^\/transaction\/(\d+)$/);
+  if (m) {
+    const tx = txs.get(m[1]); if (!tx) return reply(404, {});
+    if (init.method === "GET") return reply(200, tx);
+    const item = tx.items[0];
+    if (body.action === "agree") return reply(200, tx);
+    if (body.action === "ship") { if (shipNeedsTracking && !body.shipping_information) return reply(422, { error: "tracking required" }); item.status.shipped = true; return reply(200, tx); }
+    if (body.action === "receive") { item.status.received = true; return reply(200, tx); }
+    if (body.action === "reject") { item.status.rejected = true; return reply(200, tx); }
+    return reply(400, { error: "unknown action" });
+  }
+  return reply(404, {});
+}
+
+// ---- in-memory database ----
+const jobs = new Map(), stages = new Map(), events = [];
+let sid = 1;
+const db = {
+  upsertJob: async j => { jobs.set(String(j.id), { ...j, id: String(j.id) }); return jobs.get(String(j.id)); },
+  upsertStage: async s => { for (const x of stages.values()) if (x.job_id === s.job_id && x.n === s.n) return { ...x }; const row = { id: "st-" + sid++, status: "unfunded", escrow_transaction_id: null, ...s }; stages.set(row.id, row); return { ...row }; },
+  getStage: async id => stages.has(id) ? { stage: { ...stages.get(id) }, job: jobs.get(stages.get(id).job_id) } : null,
+  getStageByTransaction: async tx => { for (const s of stages.values()) if (s.escrow_transaction_id === tx) return { stage: { ...s }, job: jobs.get(s.job_id) }; return null; },
+  updateStage: async (id, patch) => { Object.assign(stages.get(id), patch); },
+  logEvent: async row => { events.push(row); },
+};
+
+const env = { devKey: "dev-123", webhookToken: "hook-456", feePayer: "buyer", inspectionSeconds: 172800 };
+const handle = createHandler({ escrow: escrowClient({ email: "me@ubuntupay.test", apiKey: "k1", fetchImpl: fakeFetch }), db, env });
+const post = async (body, key = "dev-123") => { const r = await handle(new Request("https://fn.test/escrow", { method: "POST", headers: { "content-type": "application/json", "x-dev-key": key }, body: JSON.stringify(body) })); return { status: r.status, data: await r.json() }; };
+const hook = async (body, token = "hook-456") => { const r = await handle(new Request(`https://fn.test/escrow?webhook=${token}`, { method: "POST", body: JSON.stringify(body) })); return { status: r.status, data: await r.json() }; };
+
+const job = { id: "job-1", title: "Rivera kitchen and bath", client_email: "jasmine@example.com", provider_email: "builder@example.com" };
+const stage = { n: 2, title: "Tile and fixtures", amount_cents: 1800000 };
+
+try {
+  // pure helpers
+  const t = buildStageTransaction({ job, stage: { ...stage, id: "s" }, feeCents: 36000 });
+  ok(t.parties.map(p => p.role).join() === "broker,buyer,seller" && t.parties[0].customer === "me", "transaction: Ubuntu Pay is broker, homeowner buyer, contractor seller");
+  ok(t.items[0].schedule[0].amount === "18000.00" && t.items[0].schedule[0].beneficiary_customer === "builder@example.com", "transaction: stage amount paid to the contractor", t.items[0].schedule);
+  ok(t.items[0].inspection_period === 172800, "transaction: 48-hour inspection period");
+  ok(t.items[1].type === "broker_fee" && t.items[1].schedule[0].amount === "360.00" && t.items[1].schedule[0].beneficiary_customer === "me", "transaction: Ubuntu Pay fee as a broker_fee item");
+  ok(t.items[0].fees[0].payer_customer === "jasmine@example.com" && t.items[0].fees[0].split === "1.0" && !("amount" in t.items[0].fees[0]), "transaction: escrow fee by split, no amount");
+  ok(buildStageTransaction({ job, stage: { ...stage, id: "s" } }).items.length === 1, "transaction: no fee item when the fee is 0");
+  ok(advance("paid", "review") === "paid" && advance("review", "funded") === "review" && advance("funded", "review") === "review" && advance("review", "rejected") === "rejected", "status never moves backwards");
+  ok(readWebhook({ event: "payment_received", transaction_id: 77 }).txId === "77" && readWebhook({ event_type: "transaction", event: "ship", transaction: { id: 9 } }).txId === "9", "webhook fields read from likely names");
+  ok(stateFromTransaction({ items: [{ type: "broker_fee", status: {} }, { type: "general_merchandise", status: { shipped: true } }] }) === "review", "item status read from the stage item, not the fee item");
+
+  // security
+  ok((await post({ action: "status", stage_id: "x" }, "wrong")).status === 401, "console call without the dev key is refused");
+  ok((await hook({ event: "accept" }, "wrong")).status === 401, "webhook without the token is refused");
+  ok((await post({ action: "fund-stage", job: { id: "j" }, stage })).status === 400, "fund-stage checks the job details");
+
+  // 1. fund the stage
+  const f = await post({ action: "fund-stage", job, stage, fee_cents: 36000 });
+  ok(f.status === 200 && f.data.transactionId === "3000001", "fund-stage creates the transaction", f);
+  ok(f.data.paymentUrl === "https://www.escrow-sandbox.com/transactions/3000001/payment", "fund-stage returns the homeowner's payment page");
+  const agrees = calls.filter(c => c.body && c.body.action === "agree").map(c => c.as);
+  ok(agrees.join() === ",builder@example.com,jasmine@example.com", "agreed as broker, then for contractor and homeowner (As-Customer)", agrees);
+  ok(calls[0].auth === "Basic " + btoa("me@ubuntupay.test:k1"), "Basic auth with email and API key");
+  const st = f.data.stage.id;
+  ok(stages.get(st).status === "awaiting_funding", "stage waits for funding");
+  const again = await post({ action: "fund-stage", job, stage, fee_cents: 36000 });
+  ok(again.data.transactionId === "3000001" && txs.size === 1, "funding the same stage twice does not open a second transaction");
+
+  // 2. Escrow.com says the money arrived
+  const w1 = await hook({ event: "payment_received", transaction_id: 3000001 });
+  ok(w1.status === 200 && stages.get(st).status === "funded", "payment webhook marks the stage funded", w1);
+  ok(events.length === 1 && events[0].event === "payment_received", "webhook is logged");
+  ok((await hook({ event: "payment_received", transaction_id: 999 })).data.note === "not one of our stages", "webhook for an unknown transaction is ignored");
+
+  // 3. contractor submits (Escrow.com wants tracking info this time)
+  shipNeedsTracking = true;
+  const s = await post({ action: "submit-stage", stage_id: st });
+  ok(s.status === 200 && s.data.ship.ok && s.data.receive.ok, "submit-stage ships for the contractor and receives for the homeowner", s);
+  const shipCalls = calls.filter(c => c.body && c.body.action === "ship");
+  ok(shipCalls.length === 2 && shipCalls[1].body.shipping_information.tracking_information.tracking_id === `photos-${st}` && shipCalls[1].as === "builder@example.com", "ship retries with the photo record when Escrow.com wants tracking");
+  ok(calls.find(c => c.body && c.body.action === "receive").as === "jasmine@example.com", "receive is done as the homeowner");
+  ok(stages.get(st).status === "review" && s.data.approveUrl === "https://www.escrow-sandbox.com/transactions/3000001" && s.data.inspectionHours === 48, "stage in review, with the approve link and 48 hours");
+
+  // 4. a late, repeated payment webhook must not undo review
+  await hook({ event: "payment_received", transaction_id: 3000001 });
+  ok(stages.get(st).status === "review", "late webhook does not move the stage back");
+
+  // 5. homeowner accepts on Escrow.com: webhook + transaction confirm it
+  txs.get("3000001").items[0].status.accepted = true;
+  await hook({ event: "accept", transaction_id: 3000001 });
+  ok(stages.get(st).status === "paid", "accept webhook marks the stage paid");
+
+  // 6. status re-reads the transaction
+  const stt = await post({ action: "status", stage_id: st });
+  ok(stt.status === 200 && stt.data.stage.status === "paid", "status reads Escrow.com and keeps paid");
+
+  // 7. a second stage that the homeowner rejects
+  const f2 = await post({ action: "fund-stage", job, stage: { n: 3, title: "Handover", amount_cents: 950000 } });
+  const st2 = f2.data.stage.id;
+  ok((await post({ action: "reject-stage", stage_id: st2, reason: "" })).status === 400, "reject needs a reason");
+  const rj = await post({ action: "reject-stage", stage_id: st2, reason: "Grout is cracked by the window" });
+  const rjCall = calls.filter(c => c.body && c.body.action === "reject").pop();
+  ok(rj.status === 200 && stages.get(st2).status === "rejected" && rjCall.as === "jasmine@example.com" && rjCall.body.rejection_information.rejection_reason.startsWith("Grout"), "reject-stage rejects for the homeowner, with the reason", rj);
+
+  // 8. Escrow.com refuses to create
+  refuseCreate = true;
+  const bad = await post({ action: "fund-stage", job, stage: { n: 4, title: "Extra", amount_cents: 1000 } });
+  ok(bad.status === 502 && bad.data.error.includes("would not create"), "a refused create is reported, not hidden");
+} catch (e) { failed++; lines.push("CRASH " + (e && e.stack || e)); }
+
+lines.push("", failed ? `${failed} FAILED` : "ALL PASSED");
+document.getElementById("out").textContent = lines.join("\n");
+document.title = failed ? "FAILED" : "PASSED";
+</script>
+</body>
+</html>

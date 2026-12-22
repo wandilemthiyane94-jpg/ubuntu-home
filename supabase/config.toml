@@ -1,0 +1,4 @@
+# The escrow function checks its own keys (x-dev-key for the console, a token for Escrow.com's
+# webhooks), because Escrow.com can't send a Supabase login.
+[functions.escrow]
+verify_jwt = false

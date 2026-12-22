@@ -271,6 +271,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .safe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px}
 @media (max-width:760px){.safe{grid-template-columns:minmax(0,1fr)}}
 .safe div{display:flex;gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.payopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:8px}
+.payopts>div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.payopts b{font-size:17px}.payopts p{margin:0;color:var(--muted);font-size:14px}
+.payopts .lim{font-weight:700;color:var(--ink);font-size:14px}
+.paynote{margin:14px 0 0;color:var(--muted);font-size:14px;max-width:70ch}
+@media (max-width:760px){.payopts{grid-template-columns:1fr}}
 .safe .ic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .safe b{display:block;font-size:17px}
 .safe span{color:var(--muted);font-size:14px}
@@ -526,7 +532,7 @@ const api = {
   // A client's review, only allowed from the client who paid for the job. It is held as 'pending' until checked
   // against the agreement and stage photos (same check for good and bad reviews). Real: POST /jobs/:id/review.
   async postReview(job, review) { await wait(); return { ok: true }; },
-  // Ask the client to fund the next stage(s). Real: escrow partner creates a payment request (ACH / card).
+  // Ask the client to fund the next stage(s). Real: escrow partner payment page: wire for any amount, card up to $5,000, ACH if the partner allows it.
   async requestFunding(job) { await wait(); return { sent: true }; },
   // --- Demo-only: these happen on the client's side in real life (escrow + payment webhooks). ---
   async demoClientSignsAndFunds(job) { await wait(); return true; },
@@ -534,7 +540,7 @@ const api = {
   async demoClientApproves(job, i) { await wait(); return true; },
   // Create a provider account from the sign-up answers. Real: POST /providers.
   async createAccount(a) { await wait(600); return { ...a, id: false, bank: false, slug: (a.biz || a.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") }; },
-  // ID check (selfie + SA ID or passport). Real: KYC provider.
+  // ID check (selfie + US driver's license, state ID or passport). Real: KYC provider (Escrow.com runs its own checks too).
   async verifyIdentity() { await wait(900); return { verified: true }; },
   // Bank account verification for payouts. Real: escrow partner's account verification.
   async addBank() { await wait(900); return { verified: true, masked: "•••• 0000" }; },
@@ -546,7 +552,7 @@ const INTEGRATIONS = [
   ["Site photos", "Photo storage + time/GPS check", "uploadPhoto, startStage"],
   ["Reviews and profile", "Ubuntu Pay API", "postReview, profileLink"],
   ["Escrow and payouts", "[licensed escrow partner]", "requestFunding, payouts"],
-  ["Client payments", "ACH bank transfer and card", "requestFunding"],
+  ["Client payments", "Wire (any amount), card up to $5,000, ACH to confirm", "requestFunding"],
   ["Sign-up", "Ubuntu Pay API", "createAccount"],
   ["ID and bank checks", "[KYC provider] + escrow partner", "verifyIdentity, addBank"],
   ["Voice memos", "Speech-to-text (English + Spanish)", "transcribe"],
@@ -932,6 +938,15 @@ function site() {
       <div><span class="ic">${I.star}</span><span><b>Verified reviews</b><span>Only paying clients can review, and every review is checked against the work.</span></span></div>
       <div><span class="ic">${I.lockdata}</span><span><b>Your data protected</b><span>Used only to run the ${p.word}, and never sold.</span></span></div>
     </div>
+  </div></section>
+  <section class="sec" id="pay" style="padding-top:0"><div class="in">
+    <h2>How your client pays</h2><p class="sub">Every payment goes straight to the escrow partner, never to us.</p>
+    <div class="payopts">
+      <div><span class="chip green" style="align-self:flex-start">Any amount</span><b>Bank transfer (wire)</b><p>From your client's bank to escrow. Usually arrives the same or the next business day. Their bank may charge a small fee.</p><span class="lim">Best for most stages</span></div>
+      <div><span class="chip grey" style="align-self:flex-start">Coming soon</span><b>Bank debit (ACH)</b><p>Your client links their bank and pays in a tap. Lower fees than a wire. Takes a few business days to clear.</p><span class="lim">Being confirmed with our escrow partner</span></div>
+      <div><span class="chip amber" style="align-self:flex-start">Up to $5,000</span><b>Card</b><p>Debit or credit card, for smaller stages. A card fee is added for your client.</p><span class="lim">Up to $5,000 a payment</span></div>
+    </div>
+    <p class="paynote">Most stages are more than $5,000, so most clients pay by bank transfer. Ubuntu Pay reminds your client early, so the money is in escrow before you start the next part.</p>
   </div></section>
   <section class="sec" style="padding-top:0"><div class="in"><div class="endcta"><h2>Stop chasing payments</h2><p style="margin:0;max-width:46ch">Sign up in a minute. Send your first agreement today.</p><button class="btn p" data-go="join">Sign up free</button></div></div></section>
   <footer><div class="in">Ubuntu Pay prototype · example data, no real payments · Boston, Massachusetts</div></footer>`;
